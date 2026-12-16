@@ -17,6 +17,18 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6b7d"/><stop offset=".45" stop-color="#2a3340"/><stop offset="1" stop-color="#11161d"/></linearGradient>
+      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8edf3"/><stop offset=".5" stop-color="#b9c3cf"/><stop offset="1" stop-color="#6c7886"/></linearGradient>
+      <linearGradient id="ge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8fff0"/><stop offset="1" stop-color="#14c79d"/></linearGradient>
+      <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset=".4" stop-color="#25292e"/><stop offset="1" stop-color="#0f1113"/></linearGradient>
+      <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f46"/><stop offset="1" stop-color="#16191c"/></linearGradient>
+      <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="gf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b8fff0"/><stop offset="1" stop-color="#2ef2c4" stop-opacity="0"/></radialGradient>
+      <radialGradient id="go"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff1a8"/><stop offset=".6" stop-color="#ff9a2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
+    </defs>
+</svg>
 
 <style>
 #lobby{overflow:auto;padding:calc(var(--st) + 20px) calc(var(--sr) + 20px) calc(var(--sb) + 28px) calc(var(--sl) + 20px);background:radial-gradient(120% 70% at 50% 0%,#0f3b36 0%,#06090d 65%)}
@@ -33,7 +45,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 .chip.sel,.wpn.sel{border-color:var(--ink);background:#18222e}
 .wpns{display:grid;gap:10px}
 .wpn{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;background:#101822;border:2px solid transparent;color:var(--ink)}
-.wpn svg{width:120px;height:52px}
+.wpn svg{width:120px;height:56px;background:radial-gradient(circle at 50% 40%,#3a4656,#1a222c);border-radius:10px;padding:4px}
 .wpn b{display:block;font-size:17px}.wpn small{color:var(--dim);font-weight:500;font-size:13px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 #code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:700}
@@ -126,16 +138,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <div id="hurt"></div>
   <svg id="cross" viewBox="0 0 64 64" fill="none" stroke-width="2.5"><circle cx="32" cy="32" r="14"/><line x1="32" y1="2" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="62"/><line x1="2" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="62" y2="32"/></svg>
   <svg id="gun" viewBox="0 0 300 300">
-    <defs>
-      <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6b7d"/><stop offset=".45" stop-color="#2a3340"/><stop offset="1" stop-color="#11161d"/></linearGradient>
-      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8edf3"/><stop offset=".5" stop-color="#b9c3cf"/><stop offset="1" stop-color="#6c7886"/></linearGradient>
-      <linearGradient id="ge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8fff0"/><stop offset="1" stop-color="#14c79d"/></linearGradient>
-      <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset=".4" stop-color="#25292e"/><stop offset="1" stop-color="#0f1113"/></linearGradient>
-      <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f46"/><stop offset="1" stop-color="#16191c"/></linearGradient>
-      <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <radialGradient id="gf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b8fff0"/><stop offset="1" stop-color="#2ef2c4" stop-opacity="0"/></radialGradient>
-      <radialGradient id="go"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff1a8"/><stop offset=".6" stop-color="#ff9a2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
-    </defs>
+
     <g id="gk"><g id="gart"></g></g>
   </svg>
   <canvas id="fx"></canvas>
