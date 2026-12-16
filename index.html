@@ -207,6 +207,23 @@ async function startCam(){
 }
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODEL='https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
+const SEG='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+let seg=null;const sq=document.createElement('canvas');sq.width=sq.height=256;const qx=sq.getContext('2d');
+// true only if the point lies on the person's silhouette, not the empty space in the box
+function onBody(b,cx,cy){
+  if(!seg)return cx>b[0]+b[2]*.28&&cx<b[0]+b[2]*.72;
+  const side=Math.max(b[2],b[3])*1.1,x0=b[0]+b[2]/2-side/2,y0=b[1]+b[3]/2-side/2;
+  qx.fillStyle='#000';qx.fillRect(0,0,256,256);
+  // draw only the part of the square that is inside the video (Safari dislikes out-of-bounds source rects)
+  const vw=video.videoWidth,vh=video.videoHeight,sx0=Math.max(0,x0),sy0=Math.max(0,y0),sx1=Math.min(vw,x0+side),sy1=Math.min(vh,y0+side),k=256/side;
+  if(sx1<=sx0||sy1<=sy0)return false;
+  qx.drawImage(video,sx0,sy0,sx1-sx0,sy1-sy0,(sx0-x0)*k,(sy0-y0)*k,(sx1-sx0)*k,(sy1-sy0)*k);
+  const px=Math.round((cx-x0)*k),py=Math.round((cy-y0)*k);let hit=false;
+  try{seg.segment(sq,r=>{const m=r.confidenceMasks[0],a=m.getAsFloat32Array(),w=m.width,h=m.height;let s_=0,n=0;
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=w||Y>=h)continue;s_+=a[Y*w+X];n++}
+    hit=n>0&&s_/n>.5})}catch(e){return cx>b[0]+b[2]*.28&&cx<b[0]+b[2]*.72}
+  return hit;
+}
 async function loadModel(){
   const L=$('#load'),say=t=>{if(L)L.textContent=t};
   const t=setTimeout(()=>say('Model hâlâ yükleniyor… internet yavaş olabilir'),20000);
@@ -220,7 +237,9 @@ async function loadModel(){
     let m;
     try{m=await v.ObjectDetector.createFromOptions(fs,opt('GPU'));const c=document.createElement('canvas');c.width=64;c.height=64;m.detectForVideo(c,performance.now())}
     catch(e){console.warn('GPU yok, CPU',e);m=await v.ObjectDetector.createFromOptions(fs,opt('CPU'))}
-    model=m;clearTimeout(t);if(L)L.remove();
+    model=m;
+    try{seg=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SEG,delegate:'CPU'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});seg.segment(sq,()=>{})}catch(e){console.warn('segmenter yok',e);seg=null}
+    clearTimeout(t);if(L)L.remove();
   }catch(e){clearTimeout(t);console.error(e);say('Model yüklenemedi: '+String(e.message||e).slice(0,60))}
 }
 // ---------- network (PeerJS, host relays) ----------
@@ -394,8 +413,10 @@ function fire(){
   const p=players[me.id];if(!solo&&p&&!p.alive)return;
   lastShot=now;zap();
   const[cx,cy]=s2v(W/2,H/2);
-  const hit=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s)[0];
+  const inBox=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s);
+  const hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
   shootFx(!!hit);
+  if(!hit&&inBox.length)toast('Iska',500,'#fff');
   const g=$('#gun'),k_=$('#gk');g.classList.add('fire');k_.classList.add('kick');setTimeout(()=>{g.classList.remove('fire');k_.classList.remove('kick')},90);
   if(!model){toast('Model yükleniyor…');return}
   if(!hit)return;
