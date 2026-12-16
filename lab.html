@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>lab</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>body{margin:0;background:#888}canvas{display:block}</style></head><body>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(1200,700);document.body.appendChild(R.domElement);R.setScissorTest(true);
+const names=['ak47','m4a1','g18','m9','deagle','uzi','scar'];const L=new GLTFLoader();const items=[];
+for(const n of names){const g=await L.loadAsync('models/'+n+'.glb');const o=g.scene;const b=new THREE.Box3().setFromObject(o);const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());o.position.sub(c);const sc=new THREE.Scene();sc.add(o);sc.add(new THREE.HemisphereLight(0xffffff,0x444444,2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(1,2,3);sc.add(d);sc.add(new THREE.AxesHelper(s.x*.6));const cam=new THREE.OrthographicCamera(-s.x*.6,s.x*.6,s.x*.6*350/400,-s.x*.6*350/400,-10,10);cam.position.set(0,0,5);items.push({sc,cam,n})}
+items.forEach((it,i)=>{const x=(i%3)*400,y=700-350-Math.floor(i/3)*350;R.setViewport(x,y,400,350);R.setScissor(x,y,400,350);R.render(it.sc,it.cam)});
+window.done=true;
+</script></body></html>
