@@ -217,7 +217,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 <script src="w3d.bundle.js?v=2.6"></script>
 <script>
 {
-const VERSION='2.6';
+const VERSION='2.7';
 addEventListener('error',e=>{try{feed('Hata: '+String(e.message||e).slice(0,80))}catch(_){}});
 addEventListener('unhandledrejection',e=>{try{feed('Hata: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))}catch(_){}});
 const COLORS=[
@@ -482,6 +482,11 @@ async function start(mode){
   try{localStorage.setItem('arlt',JSON.stringify({name:me.name,color:me.color,primary:me.primary,secondary:me.secondary}))}catch(e){}
   if(mode==='join'){room=$('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(room)){status('Oda kodu 4 harf olmalı.');return}}
   initAudio();
+  if(mode==='join'){
+    status(`${room} odasına bağlanılıyor…`);$('#bJoin').disabled=true;
+    try{await joinRoom()}catch(err){status(String(err));$('#bJoin').disabled=false;return}
+    $('#bJoin').disabled=false;
+  }
   status('Kamera açılıyor…');
   try{await startCam()}catch(e){status('Kamera açılamadı. Kamera iznini kontrol et.');return}
   $('#lobby').classList.remove('on');$('#game').classList.add('on');
@@ -493,7 +498,7 @@ async function start(mode){
   loadModel();
   if(mode==='solo'){solo=true;players={};renderBoard();feed('Antrenman modu: renkleri test et')}
   else if(mode==='host')hostRoom();
-  else joinRoom();
+  else feed(`${room} odasına bağlandın`);
   renderMe();
   requestAnimationFrame(loop);
   setTimeout(startScan,600);
@@ -587,24 +592,31 @@ function onBody(b,cx,cy){
 function hostRoom(){
   isHost=true;room=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join('');
   peer=new Peer(PREFIX+room);
-  peer.on('open',id=>{me.id=id;players[id]=mkPlayer(id,me);feed(`Oda kuruldu: ${room}`);toast(`Oda kodu: ${room}`,2500);broadcastState()});
+  peer.on('open',id=>{me.id=id;players[id]=mkPlayer(id,me);feed(`Oda kuruldu: ${room}`);toast(`Oda kodu: ${room}`,6000,'#2ef2c4');broadcastState()});
   peer.on('connection',c=>{
     c.on('open',()=>conns.push(c));
     c.on('data',m=>hostHandle(c.peer,m,c));
     c.on('close',()=>{conns=conns.filter(x=>x!==c);const p=players[c.peer];if(p){feed(`${p.name} ayrıldı`);delete players[c.peer];broadcastState()}});
   });
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostRoom()}else feed('Bağlantı hatası: '+e.type)});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
 }
 function joinRoom(){
-  peer=new Peer();
-  peer.on('open',id=>{
-    me.id=id;
-    hostConn=peer.connect(PREFIX+room,{reliable:true});
-    hostConn.on('open',()=>{hostConn.send({t:'join',name:me.name,color:me.color,hue:me.hue});feed(`${room} odasına bağlandın`)});
-    hostConn.on('data',onMsg);
-    hostConn.on('close',()=>{toast('Oda kapandı',3000);feed('Kurucu ile bağlantı koptu')});
+  return new Promise((res,rej)=>{
+    let done=false;const fail=t=>{if(done)return;done=true;try{peer&&peer.destroy()}catch(e){}rej(t)};
+    const to=setTimeout(()=>fail('Bağlanılamadı. İki telefonun da internete bağlı olduğundan ve oda kuran telefonda oyunun açık kaldığından emin ol.'),15000);
+    peer=new Peer();
+    peer.on('open',id=>{
+      me.id=id;
+      hostConn=peer.connect(PREFIX+room,{reliable:true});
+      hostConn.on('open',()=>{if(done)return;done=true;clearTimeout(to);hostConn.send({t:'join',name:me.name,color:me.color,hue:me.hue});res()});
+      hostConn.on('data',onMsg);
+      hostConn.on('close',()=>{if(!done)return;toast('Oda kapandı',3000);feed('Kurucu ile bağlantı koptu')});
+      hostConn.on('error',e=>fail('Bağlantı hatası: '+(e&&e.type||e)));
+    });
+    peer.on('error',e=>{clearTimeout(to);if(!done)fail(e.type==='peer-unavailable'?`${room} kodlu oda bulunamadı. Kodu kontrol et; oda kuran telefonda oyun açık ve ekranı kilitlenmemiş olmalı.`:'Bağlantı hatası: '+e.type);else feed('Bağlantı hatası: '+e.type)});
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   });
-  peer.on('error',e=>{feed(e.type==='peer-unavailable'?'Bu kodla oda bulunamadı':'Bağlantı hatası: '+e.type)});
 }
 function mkPlayer(id,o){return{id,name:String(o.name||'?').slice(0,14),color:CMAP[o.color]?o.color:'red',hue:clampHue(o.hue,o.color),hp:100,score:0,alive:true}}
 function clampHue(h,k){h=Number(h);return Number.isFinite(h)?((h%360)+360)%360:(CMAP[k]?CMAP[k].h:0)}
@@ -615,7 +627,9 @@ function broadcastState(){broadcast({t:'state',players:Object.values(players)})}
 function hostHandle(from,m,conn){
   if(!m||typeof m!=='object')return;
   if(m.t==='join'){
-    if(Object.values(players).some(p=>p.color===m.color)){conn&&conn.send({t:'reject',why:'Bu renk odada alınmış, başka renk seç.'});setTimeout(()=>conn&&conn.close(),500);return}
+    if(Object.values(players).some(p=>p.color===m.color)){const free=COLORS.find(c=>!Object.values(players).some(p=>p.color===c.k));
+      if(!free){conn&&conn.send({t:'reject',why:'Oda dolu: bütün renkler alınmış.'});setTimeout(()=>conn&&conn.close(),500);return}
+      m.color=free.k;m.hue=free.h;conn&&conn.send({t:'color',color:free.k})}
     players[from]=mkPlayer(from,m);feed(`${players[from].name} katıldı`);broadcastState();
   }else if(m.t==='hue'&&players[from]){players[from].hue=clampHue(m.hue);broadcastState()}
   else if(m.t==='shot'){
@@ -630,6 +644,7 @@ function hostHandle(from,m,conn){
 function onMsg(m){
   if(!m||typeof m!=='object')return;
   if(m.t==='state'){players={};(m.players||[]).forEach(p=>{if(p&&p.id)players[p.id]=p});renderBoard();renderMe()}
+  else if(m.t==='color'&&CMAP[m.color]){me.color=m.color;me.hue=CMAP[m.color].h;renderMe();toast(`Senin rengin: ${CMAP[m.color].n}`,3500,CMAP[m.color].c);feed(`Seçtiğin renk alınmıştı. ${CMAP[m.color].n} tişört giy.`)}
   else if(m.t==='reject'){toast(m.why||'Katılım reddedildi',4000);feed(String(m.why||''))}
   else if(m.t==='hit'){
     const s=players[m.s],t=players[m.tg];const sn=s?s.name:'?',tn=t?t.name:'?';
