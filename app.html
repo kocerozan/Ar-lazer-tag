@@ -57,7 +57,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 .wpns{display:grid;gap:10px}
 .wpn{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;background:#101822;border:2px solid transparent;color:var(--ink)}
 .wpn .th{display:block;width:120px;height:56px;background:radial-gradient(circle at 50% 40%,#3a4656,#1a222c);border-radius:10px}.wpn .th img{width:100%;height:100%;object-fit:contain}
-@media (min-width:700px){.wpns{grid-template-columns:1fr 1fr}.wpn{grid-template-columns:96px 1fr}.wpn .th,.wpn svg{width:96px!important}}
+@media (min-width:700px){.wpns{grid-template-columns:1fr 1fr}.wpn{grid-template-columns:1fr;gap:6px;text-align:center}.wpn .th,.wpn svg{width:100%!important;height:64px}}
 .wpn svg{width:120px;height:56px;background:radial-gradient(circle at 50% 40%,#3a4656,#1a222c);border-radius:10px;padding:4px}
 .wpn b{display:block;font-size:17px}.wpn small{color:var(--dim);font-weight:500;font-size:13px}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -206,7 +206,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script type="module">import * as W from './w3d.js?v=2.3';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
+<script type="module">import * as W from './w3d.js?v=2.3.1';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
 <script>
 {
 const VERSION='2.3';

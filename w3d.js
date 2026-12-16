@@ -6,7 +6,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const POSE={ // pivot position, aim position, yaw toward centre
   rifle:{p:[.2,-.2,-.5],a:[.0,-.13,-.42],yaw:.05},
   smg:{p:[.17,-.17,-.42],a:[.0,-.11,-.36],yaw:.06},
-  pistol:{p:[.13,-.13,-.36],a:[.0,-.085,-.33],yaw:.07}};
+  pistol:{p:[.11,-.115,-.36],a:[.0,-.085,-.33],yaw:.07}};
 const cache={};let R,scene,cam,pivot,holder,cur=null,flash,flashLight,muzzleObj,ejectObj,magObj,canvas,ready=false;
 const st={recoil:0,rel:-1,relDur:1,relT0:0,sw:0,swT:0,swFrom:0,swTo:0,aim:0,aimTo:0};
 const loader=new GLTFLoader();
@@ -52,7 +52,7 @@ export async function equip(file,kind){
   ejectObj.position.set(kind==='pistol'?-s.x*.1:s.x*.02,kind==='pistol'?s.y*.42:s.y*.2,s.z*.6);
   magObj.position.set(kind==='pistol'?s.x*.25:-s.x*.05,-s.y*.45,0);
   for(const x of[flash,flashLight,muzzleObj,ejectObj,magObj])m.obj.add(x);
-  flash.scale.setScalar(kind==='pistol'?.12:.18);
+  flash.scale.setScalar(kind==='pistol'?.1:.14);
 }
 export function show(v){if(canvas)canvas.style.display=v?'':'none'}
 export function kick(power=1){st.recoil=Math.min(1.4,st.recoil+power);flash.visible=true;flash.material.rotation=Math.random()*6.28;const k=.8+Math.random()*.5;flash.scale.multiplyScalar(k);flashLight.intensity=6;setTimeout(()=>{flash.visible=false;flash.scale.divideScalar(k);flashLight.intensity=0},45)}
