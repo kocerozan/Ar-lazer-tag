@@ -42,16 +42,16 @@ export async function load(file){
   const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
   o.position.sub(c);const wrap=new THREE.Group();wrap.add(o);wrap.updateMatrixWorld(true);
   // find the front sight (highest point near the muzzle) and the rear sight (highest point on the back half)
-  const v=new THREE.Vector3(),hx=s.x/2;let f={x:-hx,y:-1e9},r={x:0,y:-1e9};
+  const v=new THREE.Vector3(),hx=s.x/2;let f={x:-hx,y:-1e9,z:0},r={x:0,y:-1e9,z:0};
   wrap.traverse(n=>{if(!n.isMesh)return;const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);
-    if(v.x<-hx*.45&&v.y>f.y)f={x:v.x,y:v.y};if(v.x>-hx*.15&&v.x<hx*.4&&v.y>r.y)r={x:v.x,y:v.y}}});
+    if(v.x<-hx*.45&&v.y>f.y)f={x:v.x,y:v.y,z:v.z};if(v.x>-hx*.15&&v.x<hx*.4&&v.y>r.y)r={x:v.x,y:v.y,z:v.z}}});
   return cache[file]={obj:wrap,size:s,sf:f,sr:r};
 }
 export async function equip(file,kind){
   const m=await load(file);if(cur)holder.remove(cur.obj);cur={...m,kind,pose:POSE[kind]||POSE.rifle};holder.add(m.obj);
   // aim pose: tilt so rear and front sights line up, then put that line through the screen centre
   {const yf=m.sf.y,zf=m.sf.x,yr=m.sr.y,zr=m.sr.x;const rho=Math.atan((yf-yr)/(zf-zr||-1e-3)),c=Math.cos(rho),sn=Math.sin(rho);
-   const yf2=yf*c-zf*sn,zr2=yr*sn+zr*c;cur.rho=rho;cur.aim=[0,-yf2-.004,(kind==='pistol'?-.46:-.3)-zr2]}
+   const yf2=yf*c-zf*sn,zr2=yr*sn+zr*c;cur.rho=rho;cur.aim=[(m.sf.z+m.sr.z)/2,-yf2-.004,(kind==='pistol'?-.46:-.3)-zr2]}
   const s=m.size,hx=s.x/2;
   // muzzle sits at the -X end, a little above centre; ejection on the right side
   const my=kind==='pistol'?s.y*.33:kind==='smg'?s.y*.3:s.y*.22;
