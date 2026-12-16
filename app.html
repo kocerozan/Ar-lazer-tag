@@ -24,6 +24,16 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
       <linearGradient id="ge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8fff0"/><stop offset="1" stop-color="#14c79d"/></linearGradient>
       <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset=".4" stop-color="#25292e"/><stop offset="1" stop-color="#0f1113"/></linearGradient>
       <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f46"/><stop offset="1" stop-color="#16191c"/></linearGradient>
+
+<linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1c1f"/><stop offset=".35" stop-color="#3a3e44"/><stop offset=".55" stop-color="#55595f"/><stop offset=".75" stop-color="#2c2f33"/><stop offset="1" stop-color="#121315"/></linearGradient>
+<linearGradient id="mf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3135"/><stop offset="1" stop-color="#0b0c0d"/></linearGradient>
+<linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26282c"/><stop offset="1" stop-color="#070708"/></linearGradient>
+<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a423b"/><stop offset=".5" stop-color="#2c2622"/><stop offset="1" stop-color="#161311"/></linearGradient>
+<radialGradient id="gvh" cx=".4" cy=".3" r=".7"><stop offset="0" stop-color="#6a5f55"/><stop offset=".5" stop-color="#352e29"/><stop offset="1" stop-color="#171412"/></radialGradient>
+<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a33"/><stop offset="1" stop-color="#1d2419"/></linearGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2210"/><stop offset=".4" stop-color="#9a4f22"/><stop offset=".6" stop-color="#b8662e"/><stop offset="1" stop-color="#5a2a12"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".45" stop-color="#eef2f6"/><stop offset="1" stop-color="#8a939d"/></linearGradient>
+
       <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <radialGradient id="gf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b8fff0"/><stop offset="1" stop-color="#2ef2c4" stop-opacity="0"/></radialGradient>
       <radialGradient id="go"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff1a8"/><stop offset=".6" stop-color="#ff9a2e" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
@@ -74,7 +84,8 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
         <li>Telefonu yatay tut. Herkes düz, canlı renkte bir tişört giysin.</li>
         <li>Biri oda kurar, diğerleri 4 harfli kodla katılır.</li>
         <li>Nişangahı rakibin vücuduna getir. Boşluğa gelen atış sayılmaz.</li>
-        <li>M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
+        <li>AK-47 ve M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
+        <li>AIM ile yakınlaştırıp nişan al.</li>
         <li>Renk tanınmazsa oyun içinde “Rengimi ayarla” ile kendi tişörtünü tarat.</li>
       </ol></div>
     </div>
@@ -88,7 +99,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 #fx{pointer-events:none;z-index:3}
 #hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 10px) calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:4}
 .pill{background:var(--panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;padding:8px 12px;font-size:14px}
-#me{min-width:170px}
+#me{margin-left:40px}
 #me .bar{height:8px;border-radius:4px;background:#2a3340;margin-top:6px;overflow:hidden}
 #me .bar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s}
 #board{display:grid;gap:4px;max-width:40vw}
@@ -99,25 +110,43 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 #cross{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:2}
 #cross circle,#cross line{stroke:#fff;transition:stroke .1s}
 #cross.lock circle,#cross.lock line{stroke:#ff3b5c}
-#feed{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 70px);display:grid;gap:6px;pointer-events:none;max-width:40vw;z-index:4}
+#feed{position:absolute;left:calc(var(--sl) + 58px);top:calc(var(--st) + 70px);display:grid;gap:6px;pointer-events:none;max-width:40vw;z-index:4}
 #feed div{font-size:13px;animation:fade 4s forwards}
 @keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
 #toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-weight:800;font-size:26px;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;white-space:nowrap;z-index:5}
 #toast.on{opacity:1}
-#gun{position:absolute;right:calc(var(--sr) + max(11vw,110px));bottom:-10vh;width:min(48vw,92vh,420px);pointer-events:none;animation:sway 3.2s ease-in-out infinite;overflow:visible;z-index:2}
+#gun{position:absolute;left:0;right:0;margin:0 auto;bottom:-2px;width:min(64vw,120vh);pointer-events:none;animation:sway 3.2s ease-in-out infinite;overflow:visible;z-index:2;transition:width .2s,bottom .2s}
+#gun.aim{bottom:-6vh}
 @keyframes sway{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-4px,5px) rotate(-.8deg)}}
-#gk{transition:transform var(--kt,.09s) ease-out}#gk.kick{transform:translate(var(--kx,16px),var(--ky,18px))}
+#gk{transition:transform var(--kt,.09s) ease-out;transform-box:view-box;transform-origin:300px 300px}
+#gk.rel{animation:rel var(--rt,2s) ease-in-out}
+@keyframes rel{0%{transform:none}22%,72%{transform:translate(40px,150px) rotate(22deg)}100%{transform:none}}#gk.kick{transform:translate(var(--kx,16px),var(--ky,18px))}
 .fl{opacity:0}#gun.fire .fl{opacity:1}
 .coil{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 #fire{position:absolute;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 22px);width:104px;height:104px;border-radius:50%;background:rgba(255,59,92,.88);color:#fff;font-size:15px;letter-spacing:.04em;box-shadow:0 0 0 6px rgba(255,59,92,.25);z-index:6;touch-action:none}
 #fire:active{transform:scale(.95)}
-#ammo{position:absolute;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 136px);width:104px;text-align:center;font-weight:800;font-size:20px;z-index:6;pointer-events:none}
-#ammo small{display:block;font-size:12px;font-weight:600;color:var(--dim)}
-#ammo.low{color:#ff3b5c}
-#tools{position:absolute;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 18px);display:flex;gap:8px;flex-wrap:wrap;max-width:45vw;z-index:6}
-#tools button{min-height:44px;padding:10px 14px;font-size:14px}
-#hurt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 35%,rgba(255,0,40,.75));opacity:0;transition:opacity .35s;z-index:4}
+#mag{position:absolute;right:calc(var(--sr) + 52px);top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 140px);width:40px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;pointer-events:none}
+#magTxt{font-weight:800;font-size:14px;white-space:nowrap;text-shadow:0 1px 4px #000}
+#rounds{flex:1;width:16px;display:flex;flex-direction:column-reverse;gap:2px}
+#rounds i{flex:1;background:#f3f6fa;border-radius:1px;box-shadow:0 0 2px rgba(0,0,0,.8)}
+#rounds i.off{background:rgba(255,255,255,.18);box-shadow:none}
+#mag.low #rounds i:not(.off){background:#ff3b5c}
+#hpv{position:absolute;left:calc(var(--sl) + 16px);top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 140px);width:34px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;pointer-events:none}
+#hpN{font-size:14px;text-shadow:0 1px 4px #000}
+#hpv .track{flex:1;width:9px;background:rgba(255,255,255,.18);border-radius:5px;display:flex;flex-direction:column-reverse;overflow:hidden}
+#hpF{display:block;width:100%;height:100%;background:#f3f6fa;transition:height .25s}
+#hpv.low #hpF{background:#ff3b5c}
+#aim{position:absolute;left:calc(var(--sl) + 18px);bottom:calc(var(--sb) + 22px);width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:14px;letter-spacing:.06em;z-index:6;touch-action:none}
+#aim.on{background:rgba(46,242,196,.32);border-color:#2ef2c4}
+#game.aiming #cross{transform:scale(.6)}
+#cam{transition:transform .2s ease-out}
+#lowhp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(200,0,20,.75));opacity:0;z-index:4;transition:opacity .4s}
+#game.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,4px)}}
+#tools{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 10px);display:flex;gap:8px;z-index:6}
+#tools button{min-height:40px;padding:8px 12px;font-size:13px;background:rgba(27,37,50,.8)}
+#hurt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,0,30,.3) 20%,rgba(255,0,30,.88));opacity:0;transition:opacity .55s;z-index:5}
 #hurt.on{opacity:1;transition:none}
 #dead{position:absolute;inset:0;display:none;place-items:center;background:rgba(80,0,15,.6);text-align:center;font-size:30px;font-weight:800;z-index:7}
 #dead.on{display:grid}
@@ -137,19 +166,22 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <canvas id="ov"></canvas>
   <div id="hurt"></div>
   <svg id="cross" viewBox="0 0 64 64" fill="none" stroke-width="2.5"><circle cx="32" cy="32" r="14"/><line x1="32" y1="2" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="62"/><line x1="2" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="62" y2="32"/></svg>
-  <svg id="gun" viewBox="0 0 300 300">
+  <svg id="gun" viewBox="0 0 400 300">
 
     <g id="gk"><g id="gart"></g></g>
   </svg>
   <canvas id="fx"></canvas>
   <div id="hud">
-    <div class="pill" id="me"><div id="meTxt">—</div><div class="bar"><i id="hp"></i></div></div>
+    <div class="pill" id="me"><div id="meTxt">—</div></div>
     <div class="pill" id="board"></div>
   </div>
   <div id="toast"></div>
   <div id="feed"></div>
   <div id="load">Yapay zekâ yükleniyor…</div>
-  <div id="ammo"></div>
+  <div id="mag"><div id="magTxt"></div><div id="rounds"></div></div>
+  <div id="hpv"><b id="hpN">100</b><div class="track"><i id="hpF"></i></div></div>
+  <div id="lowhp"></div>
+  <button id="aim" aria-label="Nişan al">AIM</button>
   <div id="tools"><button class="sec" id="bRel">Şarjör</button><button class="sec" id="bCal">Rengimi ayarla</button><button class="sec" id="bQuit">Çık</button></div>
   <button id="fire" aria-label="Ateş et">ATEŞ</button>
   <div id="calib"><p>Kamerayı kendi tişörtüne doğrult, kare tişörtle dolunca ekrana dokun</p><div></div></div>
@@ -160,7 +192,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VERSION='2.0';
+const VERSION='2.1';
 const COLORS=[
   {k:'red',n:'Kırmızı',h:356,c:'#ff3b3b'},{k:'orange',n:'Turuncu',h:24,c:'#ff8a1f'},
   {k:'yellow',n:'Sarı',h:52,c:'#ffd60a'},{k:'green',n:'Yeşil',h:135,c:'#2ecc55'},
@@ -168,7 +200,7 @@ const COLORS=[
 const CMAP=Object.fromEntries(COLORS.map(c=>[c.k,c]));
 
 // ---------- weapon art: muzzle at local (0,0), barrel points to -x ----------
-const ART={
+const ICON={
 laser:`<g class="fl" transform="translate(-12 0)"><circle r="42" fill="url(#gf)"/><path d="M0 -44 L6 -8 L44 0 L6 8 L0 44 L-6 8 L-44 0 L-6 -8Z" fill="#e9fff9" opacity=".85"/></g>
 <path d="M196 30 L250 30 L262 128 Q263 140 250 140 L222 140 Q212 140 210 128Z" fill="url(#gm)" stroke="#0a0e13" stroke-width="2.5"/>
 <path d="M214 46 L246 46 M216 62 L248 62 M218 78 L250 78 M220 94 L252 94 M222 110 L254 110" stroke="#0a0e13" stroke-width="3" opacity=".6"/>
@@ -209,6 +241,25 @@ m16:`<g class="fl" transform="translate(-6 0)"><circle r="34" fill="url(#go)"/><
 <rect x="-4" y="-6" width="24" height="12" rx="2" fill="#1b1e22" stroke="#07080a" stroke-width="2"/>
 <path d="M2 -6 V6 M8 -6 V6 M14 -6 V6" stroke="#07080a" stroke-width="1.5"/>
 <path d="M200 -10 L296 -10" stroke="#6d757e" stroke-width="1.5" opacity=".6"/>`,
+ak:`<g class="fl" transform="translate(-6 0)"><circle r="34" fill="url(#go)"/><path d="M2 -7 L-70 0 L2 7Z M0 -5 L-26 -34 L8 -3Z M0 5 L-26 34 L8 3Z" fill="#fff3c4"/></g>
+<path d="M330 -14 L430 -22 L436 44 L334 18Z" fill="url(#wd)" stroke="#07080a" stroke-width="2.5"/>
+<rect x="296" y="-10" width="40" height="18" fill="url(#gb)" stroke="#07080a" stroke-width="2"/>
+<path d="M262 20 L286 20 L298 80 Q290 86 276 84Z" fill="url(#gp)" stroke="#07080a" stroke-width="2.5"/>
+<path d="M212 20 L242 20 Q238 62 214 102 L190 92 Q212 58 212 20Z" fill="url(#gb)" stroke="#07080a" stroke-width="2.5"/>
+
+<path d="M240 20 Q244 42 264 40" stroke="#07080a" stroke-width="3.5" fill="none"/>
+<rect x="204" y="6" width="96" height="16" rx="2" fill="url(#gb)" stroke="#07080a" stroke-width="2"/>
+<rect x="196" y="-16" width="104" height="24" rx="2" fill="url(#gb)" stroke="#07080a" stroke-width="2.5"/>
+<path d="M200 -16 Q250 -26 298 -18 L298 -16Z" fill="url(#gb)" stroke="#07080a" stroke-width="2"/>
+<rect x="234" y="-10" width="28" height="11" rx="1.5" fill="#07080a"/><rect x="238" y="-8" width="16" height="6" rx="2" fill="#b8892e"/>
+<path d="M74 -11 L192 -14 L192 14 L74 11Z" fill="url(#wd)" stroke="#07080a" stroke-width="2.5"/>
+<path d="M86 -10 V10 M98 -11 V11 M110 -11 V11 M122 -12 V12 M134 -12 V12 M146 -12 V12 M158 -13 V13 M170 -13 V13 M182 -13 V13" stroke="#07080a" stroke-width="2.5" opacity=".7"/>
+<rect x="188" y="-17" width="10" height="34" rx="2" fill="#2b3036" stroke="#07080a" stroke-width="2"/>
+<rect x="18" y="-3.5" width="58" height="7" fill="#2b3036" stroke="#07080a" stroke-width="1.5"/>
+<path d="M56 -6 L58 -22 L70 -22 L72 -6 L72 7 L56 7Z" fill="url(#gb)" stroke="#07080a" stroke-width="2"/>
+<rect x="-4" y="-6" width="24" height="12" rx="2" fill="#1b1e22" stroke="#07080a" stroke-width="2"/>
+<path d="M2 -6 V6 M8 -6 V6 M14 -6 V6" stroke="#07080a" stroke-width="1.5"/>
+<path d="M200 -10 L296 -10" stroke="#6d757e" stroke-width="1.5" opacity=".6"/>`,
 pistol:`<g class="fl" transform="translate(-6 -4)"><circle r="28" fill="url(#go)"/><path d="M2 -6 L-50 0 L2 6Z M0 -4 L-18 -24 L6 -2Z M0 4 L-18 24 L6 2Z" fill="#fff3c4"/></g>
 <path d="M96 12 L138 12 L162 104 Q160 112 150 112 L130 114 Q122 114 120 106Z" fill="url(#gp)" stroke="#07080a" stroke-width="2.5"/>
 <path d="M112 34 L142 30 M116 50 L146 46 M120 66 L150 62 M124 82 L154 78" stroke="#07080a" stroke-width="2" opacity=".55"/>
@@ -220,19 +271,156 @@ pistol:`<g class="fl" transform="translate(-6 -4)"><circle r="28" fill="url(#go)
 <rect x="6" y="-24" width="6" height="6" fill="#25292e" stroke="#07080a" stroke-width="1.5"/>
 <rect x="146" y="-24" width="8" height="6" fill="#25292e" stroke="#07080a" stroke-width="1.5"/>
 <path d="M4 -10 L150 -10" stroke="#6d757e" stroke-width="1.5" opacity=".6"/>`};
+const ART={
+laser:`<!-- left arm -->
+<path d="M70 300 Q140 250 214 198 L250 214 Q214 262 196 300Z" fill="url(#sl)" stroke="#11150e" stroke-width="2"/>
+<!-- right side of receiver -->
+<path d="M372 300 L294 190 L308 196 L404 300Z" fill="url(#ms)" stroke="#050506" stroke-width="2"/>
+<path d="M330 236 L346 234 L362 262 L344 266Z" fill="#0a0a0b"/><path d="M334 240 L344 239 L356 258 L346 260Z" fill="#2ef2c4" opacity=".9" filter="url(#gl)"/>
+<path d="M360 272 L392 264 L396 276 L366 286Z" fill="#2b2e33" stroke="#050506" stroke-width="1.5"/>
+<!-- dust cover with ribs -->
+<path d="M262 300 L250 190 L294 190 L372 300Z" fill="url(#wh)" stroke="#050506" stroke-width="2"/>
+<path d="M256 236 L320 236 M258 258 L338 258 M260 280 L355 280" stroke="#0b0c0d" stroke-width="3" opacity=".7"/>
+<path d="M256 237 L320 237 M258 259 L338 259 M260 281 L355 281" stroke="#6d737a" stroke-width="1" opacity=".5"/>
+<!-- rear sight block -->
+<path d="M246 176 L296 176 L298 194 L248 194Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<path d="M260 168 L284 168 L286 178 L260 178Z" fill="#1b1d20" stroke="#000"/><path d="M271 168 L273 168 L273 173 L271 173Z" fill="#000"/>
+<!-- lower handguard (wood, right side) -->
+<path d="M290 176 L312 186 L276 136 L266 134Z" fill="#121820" stroke="#050506" stroke-width="2"/>
+<!-- upper handguard (wood) -->
+<path d="M246 176 L292 176 L268 136 L240 136Z" fill="#1d252f" stroke="#050506" stroke-width="2"/>
+<path class="coil" d="M246 166 L286 166" stroke="#2ef2c4" stroke-width="5" filter="url(#gl)"/><path class="coil" style="animation-delay:.2s" d="M243 155 L280 155" stroke="#2ef2c4" stroke-width="5" filter="url(#gl)"/><path class="coil" style="animation-delay:.4s" d="M241 144 L274 144" stroke="#2ef2c4" stroke-width="5" filter="url(#gl)"/>
+<!-- gas tube + barrel -->
+<path d="M242 136 L266 136 L246 104 L236 104Z" fill="url(#mt)" stroke="#050506" stroke-width="1.8"/>
+<path d="M264 138 L276 140 L250 108 L245 106Z" fill="#141517" stroke="#050506" stroke-width="1.5"/>
+<!-- emitter -->
+<path d="M232 110 L234 88 L246 88 L250 110Z" fill="#1d252f" stroke="#050506" stroke-width="1.8"/>
+<ellipse cx="240" cy="88" rx="7" ry="3.5" fill="#b8fff0" filter="url(#gl)"/>
+<!-- left glove wrapping the handguard -->
+<path d="M214 200 Q214 170 238 154 Q252 146 262 150 L266 162 Q256 160 250 170 Q262 176 268 186 Q256 210 232 214 Q216 214 214 200Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M240 158 Q252 152 262 154 M240 170 Q254 166 264 170 M232 184 Q248 180 262 186 M228 198 Q242 196 254 202" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".75"/>
+<!-- right glove on the grip -->
+<path d="M326 300 Q330 272 358 258 Q388 250 400 262 L400 300Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M340 288 Q362 274 392 274" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".7"/>
+`,
+ak:`<!-- left arm -->
+<path d="M70 300 Q140 250 214 198 L250 214 Q214 262 196 300Z" fill="url(#sl)" stroke="#11150e" stroke-width="2"/>
+<!-- right side of receiver -->
+<path d="M372 300 L294 190 L308 196 L404 300Z" fill="url(#ms)" stroke="#050506" stroke-width="2"/>
+<path d="M330 236 L346 234 L362 262 L344 266Z" fill="#0a0a0b"/><path d="M334 240 L344 239 L356 258 L346 260Z" fill="#b8892e" opacity=".85"/>
+<path d="M360 272 L392 264 L396 276 L366 286Z" fill="#2b2e33" stroke="#050506" stroke-width="1.5"/>
+<!-- dust cover with ribs -->
+<path d="M262 300 L250 190 L294 190 L372 300Z" fill="url(#mt)" stroke="#050506" stroke-width="2"/>
+<path d="M256 236 L320 236 M258 258 L338 258 M260 280 L355 280" stroke="#0b0c0d" stroke-width="3" opacity=".7"/>
+<path d="M256 237 L320 237 M258 259 L338 259 M260 281 L355 281" stroke="#6d737a" stroke-width="1" opacity=".5"/>
+<!-- rear sight block -->
+<path d="M246 176 L296 176 L298 194 L248 194Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<path d="M260 168 L284 168 L286 178 L260 178Z" fill="#1b1d20" stroke="#000"/><path d="M271 168 L273 168 L273 173 L271 173Z" fill="#000"/>
+<!-- lower handguard (wood, right side) -->
+<path d="M290 176 L312 186 L276 136 L266 134Z" fill="#5a2a12" stroke="#1e0c04" stroke-width="2"/>
+<!-- upper handguard (wood) -->
+<path d="M246 176 L292 176 L268 136 L240 136Z" fill="url(#wd)" stroke="#1e0c04" stroke-width="2"/>
+<path d="M246 166 L286 166 M243 156 L280 156 M241 146 L274 146" stroke="#3a1606" stroke-width="1.2" opacity=".5"/>
+<!-- gas tube + barrel -->
+<path d="M242 136 L266 136 L246 104 L236 104Z" fill="url(#mt)" stroke="#050506" stroke-width="1.8"/>
+<path d="M264 138 L276 140 L250 108 L245 106Z" fill="#141517" stroke="#050506" stroke-width="1.5"/>
+<!-- front sight hood + post -->
+<path d="M230 110 L234 86 L246 86 L250 110Z" fill="url(#mf)" stroke="#050506" stroke-width="1.8"/>
+<path d="M234 92 Q240 81 246 92" stroke="#050506" stroke-width="2" fill="none"/>
+<path d="M240 86 L240 97" stroke="#000" stroke-width="2.4"/>
+<path d="M236 86 L244 86 L243 79 L237 79Z" fill="#141517" stroke="#000"/>
+<!-- left glove wrapping the handguard -->
+<path d="M214 200 Q214 170 238 154 Q252 146 262 150 L266 162 Q256 160 250 170 Q262 176 268 186 Q256 210 232 214 Q216 214 214 200Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M240 158 Q252 152 262 154 M240 170 Q254 166 264 170 M232 184 Q248 180 262 186 M228 198 Q242 196 254 202" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".75"/>
+<!-- right glove on the grip -->
+<path d="M326 300 Q330 272 358 258 Q388 250 400 262 L400 300Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M340 288 Q362 274 392 274" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".7"/>
+`,
+m16:`<!-- left arm -->
+<path d="M70 300 Q140 250 214 198 L250 214 Q214 262 196 300Z" fill="url(#sl)" stroke="#11150e" stroke-width="2"/>
+<!-- right side of receiver -->
+<path d="M372 300 L294 190 L308 196 L404 300Z" fill="url(#ms)" stroke="#050506" stroke-width="2"/>
+<path d="M330 236 L346 234 L362 262 L344 266Z" fill="#0a0a0b"/><path d="M334 240 L344 239 L356 258 L346 260Z" fill="#b8892e" opacity=".85"/>
+<path d="M360 272 L392 264 L396 276 L366 286Z" fill="#2b2e33" stroke="#050506" stroke-width="1.5"/>
+<!-- dust cover with ribs -->
+<path d="M262 300 L250 190 L294 190 L372 300Z" fill="url(#mt)" stroke="#050506" stroke-width="2"/>
+<path d="M256 236 L320 236 M258 258 L338 258 M260 280 L355 280" stroke="#0b0c0d" stroke-width="3" opacity=".7"/>
+<path d="M256 237 L320 237 M258 259 L338 259 M260 281 L355 281" stroke="#6d737a" stroke-width="1" opacity=".5"/>
+<!-- carry handle with rear aperture -->
+<path d="M248 194 L252 150 L292 150 L298 194 L288 194 L284 160 L260 160 L258 194Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<path d="M264 142 L280 142 L282 152 L262 152Z" fill="#1b1d20" stroke="#000"/><circle cx="272" cy="147" r="2.2" fill="#000"/>
+<!-- lower handguard (wood, right side) -->
+<path d="M290 176 L312 186 L276 136 L266 134Z" fill="#121315" stroke="#050506" stroke-width="2"/>
+<!-- upper handguard (wood) -->
+<path d="M246 176 L292 176 L268 136 L240 136Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<path d="M246 166 L286 166 M243 156 L280 156 M241 146 L274 146" stroke="#000" stroke-width="2.5" opacity=".7"/>
+<!-- gas tube + barrel -->
+<path d="M242 136 L266 136 L246 104 L236 104Z" fill="url(#mt)" stroke="#050506" stroke-width="1.8"/>
+<path d="M264 138 L276 140 L250 108 L245 106Z" fill="#141517" stroke="#050506" stroke-width="1.5"/>
+<!-- triangle front sight -->
+<path d="M232 110 L238 76 L243 76 L249 110Z" fill="url(#mf)" stroke="#050506" stroke-width="1.8"/>
+<path d="M240 76 L240 86" stroke="#000" stroke-width="2.4"/>
+<path d="M236 84 L244 84 L243 76 L237 76Z" fill="#141517" stroke="#000"/>
+<!-- left glove wrapping the handguard -->
+<path d="M214 200 Q214 170 238 154 Q252 146 262 150 L266 162 Q256 160 250 170 Q262 176 268 186 Q256 210 232 214 Q216 214 214 200Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M240 158 Q252 152 262 154 M240 170 Q254 166 264 170 M232 184 Q248 180 262 186 M228 198 Q242 196 254 202" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".75"/>
+<!-- right glove on the grip -->
+<path d="M326 300 Q330 272 358 258 Q388 250 400 262 L400 300Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M340 288 Q362 274 392 274" stroke="#6a5f55" stroke-width="1.6" fill="none" opacity=".7"/>
+`,
+pistol:`<!-- left support hand + sleeve -->
+<path d="M40 300 Q70 250 120 226 L170 214 Q182 230 180 262 L176 300Z" fill="url(#sl)"/>
+<path d="M118 228 Q140 206 168 206 Q180 210 182 226 L184 300 L104 300 Q100 260 118 228Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M126 246 Q148 238 170 240 M120 266 Q146 258 172 260 M116 286 Q144 280 174 282" stroke="#5e544b" stroke-width="1.6" fill="none" opacity=".7"/>
+<!-- right shooting hand + sleeve -->
+<path d="M360 300 Q330 250 280 226 L230 214 Q218 230 220 262 L224 300Z" fill="url(#sl)"/>
+<path d="M282 228 Q260 206 232 206 Q220 210 218 226 L216 300 L296 300 Q300 260 282 228Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M274 246 Q252 238 230 240 M280 266 Q254 258 228 260 M284 286 Q256 280 226 282" stroke="#5e544b" stroke-width="1.6" fill="none" opacity=".7"/>
+<!-- grip back strap -->
+<path d="M178 214 L222 214 L228 300 L172 300Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<path d="M184 230 L216 230 M183 244 L217 244 M182 258 L218 258 M181 272 L219 272 M180 286 L220 286" stroke="#000" stroke-width="2" opacity=".5"/>
+<!-- frame / beavertail -->
+<path d="M170 204 L230 204 L226 218 Q200 224 174 218Z" fill="url(#mf)" stroke="#050506" stroke-width="2"/>
+<!-- slide top (perspective) -->
+<path d="M167 168 L233 168 L214 116 L186 116Z" fill="url(#mt)" stroke="#050506" stroke-width="2"/>
+<path d="M200 118 L200 166" stroke="#6b7077" stroke-width="1.2" opacity=".5"/>
+<!-- ejection port on top right -->
+<path d="M206 132 L218 132 L224 152 L208 152Z" fill="#0a0a0b" stroke="#000" stroke-width="1"/>
+<path d="M209 135 L217 135 L221 149 L211 149Z" fill="#b8892e" opacity=".85"/>
+<!-- slide rear face -->
+<rect x="166" y="166" width="68" height="40" rx="5" fill="url(#ms)" stroke="#050506" stroke-width="2"/>
+<path d="M172 172 V200 M177 172 V200 M182 172 V200 M218 172 V200 M223 172 V200 M228 172 V200" stroke="#000" stroke-width="2" opacity=".6"/>
+<rect x="190" y="176" width="20" height="22" rx="2" fill="#3c4046" stroke="#000"/>
+<circle cx="200" cy="187" r="3" fill="#15171a"/>
+<!-- rear sight with white U -->
+<path d="M172 152 L194 152 L194 168 L172 168Z M206 152 L228 152 L228 168 L206 168Z" fill="#141517" stroke="#000" stroke-width="1.5"/>
+<path d="M190 154 L190 164 L210 164 L210 154" stroke="#f2f2f2" stroke-width="2.2" fill="none"/>
+<!-- front sight post -->
+<rect x="196" y="102" width="8" height="16" rx="1" fill="#141517" stroke="#000"/>
+<circle cx="200" cy="107" r="2.6" fill="#f4f4f4"/>
+<!-- right hand web wrapping the back strap -->
+<path d="M176 238 Q200 226 226 236 Q246 252 244 300 L168 300 Q160 262 176 238Z" fill="url(#gvh)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M182 252 Q204 244 228 254 M180 270 Q204 262 232 272 M178 288 Q204 282 236 290" stroke="#5e544b" stroke-width="1.5" fill="none" opacity=".7"/>
+<path d="M190 240 Q204 236 216 240" stroke="#7d7166" stroke-width="2" fill="none" opacity=".6"/>
+<!-- left thumb along frame -->
+<path d="M172 214 Q160 196 162 176 Q166 168 172 176 Q176 196 182 210Z" fill="url(#gv)" stroke="#0e0c0b" stroke-width="2"/>
+<!-- right thumb over left thumb -->
+<path d="M228 214 Q240 196 238 176 Q234 168 228 176 Q224 196 218 210Z" fill="url(#gv)" stroke="#0e0c0b" stroke-width="2"/>
+<path d="M230 186 Q234 192 232 200" stroke="#6a5f55" stroke-width="1.4" fill="none"/>
+<path d="M170 186 Q166 192 168 200" stroke="#6a5f55" stroke-width="1.4" fill="none"/>
+`};
+
 const WEAPONS={
-  laser:{n:'Lazer Blaster',d:'Hasar 25 · Sınırsız enerji',dmg:25,rate:350,auto:false,mag:0,reload:0,kind:'laser',
-    tf:'translate(40 48) rotate(48)',ej:null,kick:['16px','18px','.09s'],icon:'-30 -62 310 210'},
-  m16:{n:'M16',d:'Hasar 15 · Otomatik · 30 mermi',dmg:15,rate:105,auto:true,mag:30,reload:2200,kind:'bullet',big:true,
-    tf:'translate(46 52) rotate(47) scale(.86)',ej:[248,-6],kick:['9px','11px','.05s'],icon:'-80 -50 520 160'},
-  pistol:{n:'Tabanca',d:'Hasar 30 · Tek atış · 12 mermi',dmg:30,rate:260,auto:false,mag:12,reload:1500,kind:'bullet',big:false,
-    tf:'translate(92 104) rotate(46) scale(1.3)',ej:[73,-16],kick:['14px','16px','.07s'],icon:'-60 -32 230 152'}};
+  pistol:{n:'Glock 17',d:'Hasar 30 · Tek atış · 17 mermi',dmg:30,rate:240,auto:false,mag:17,reload:1600,kind:'pistol',mz:[200,104],ej:[216,142],kick:['0px','16px','.07s'],icon:'-60 -32 230 152',magC:'#1b1d20'},
+  ak:{n:'AK-47 Kalaşnikof',d:'Hasar 18 · Otomatik · 30 mermi',dmg:18,rate:100,auto:true,mag:30,reload:2500,kind:'ak',mz:[240,80],ej:[346,250],kick:['3px','10px','.05s'],icon:'-80 -50 520 160',magC:'#8a3d14'},
+  m16:{n:'M16',d:'Hasar 15 · Otomatik · 30 mermi',dmg:15,rate:90,auto:true,mag:30,reload:2200,kind:'m16',mz:[240,76],ej:[346,250],kick:['2px','8px','.05s'],icon:'-80 -50 520 160',magC:'#202326'},
+  laser:{n:'Lazer Blaster',d:'Hasar 25 · Sınırsız enerji',dmg:25,rate:350,auto:false,mag:0,reload:0,kind:'laser',mz:[240,86],ej:null,kick:['3px','14px','.09s'],icon:'-30 -62 310 210'}};
 
 const DAMAGE_KILL=40,RESPAWN=5000,PREFIX='arlazertag-v1-';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const me={id:'me',name:'',color:'red',hue:356,weapon:'laser'};
+const me={id:'me',name:'',color:'red',hue:356,weapon:'pistol'};
 let players={},isHost=false,solo=false,peer=null,conns=[],hostConn=null,room='',shotAt={};
 let model=null,dets=[],lastShot=0,calib=false,soloScore=0,trigger=false,ammo=0,reloading=false,lastDry=0;
 const video=$('#cam'),ov=$('#ov'),ctx=ov.getContext('2d'),fxc=$('#fx'),fx=fxc.getContext('2d');
@@ -243,7 +431,7 @@ $('#ver').textContent='Sürüm '+VERSION;
 try{const s=JSON.parse(localStorage.getItem('arlt')||'{}');if(s.name)$('#name').value=s.name;if(CMAP[s.color])me.color=s.color;if(WEAPONS[s.weapon])me.weapon=s.weapon}catch(e){}
 me.hue=CMAP[me.color].h;
 function drawChips(){$('#chips').innerHTML=COLORS.map(c=>`<button class="chip ${c.k===me.color?'sel':''}" data-k="${c.k}"><i style="background:${c.c}"></i>${c.n}</button>`).join('')}
-function drawWpns(){$('#wpns').innerHTML=Object.entries(WEAPONS).map(([k,w])=>`<button class="wpn ${k===me.weapon?'sel':''}" data-k="${k}"><svg viewBox="${w.icon}">${ART[k].replace(/<g class="fl"[\s\S]*?<\/g>/,'')}</svg><span><b>${w.n}</b><small>${w.d}</small></span></button>`).join('')}
+function drawWpns(){$('#wpns').innerHTML=Object.entries(WEAPONS).map(([k,w])=>`<button class="wpn ${k===me.weapon?'sel':''}" data-k="${k}"><svg viewBox="${w.icon}">${ICON[k].replace(/<g class="fl"[\s\S]*?<\/g>/,'')}</svg><span><b>${w.n}</b><small>${w.d}</small></span></button>`).join('')}
 drawChips();drawWpns();
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;me.color=b.dataset.k;me.hue=CMAP[me.color].h;drawChips()});
 $('#wpns').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(!b)return;me.weapon=b.dataset.k;drawWpns()});
@@ -275,17 +463,23 @@ $('#bQuit').onclick=()=>location.reload();
 
 function equip(k){
   const w=WEAPONS[k];
-  $('#gart').setAttribute('transform',w.tf);$('#gart').innerHTML=ART[k];
-  const g=$('#gk');g.style.setProperty('--kx',w.kick[0]);g.style.setProperty('--ky',w.kick[1]);g.style.setProperty('--kt',w.kick[2]);
+  $('#gart').innerHTML=ART[k];
+  const g=$('#gk');g.style.setProperty('--kx',w.kick[0]);g.style.setProperty('--ky',w.kick[1]);g.style.setProperty('--kt',w.kick[2]);g.style.setProperty('--rt',w.reload+'ms');
   ammo=w.mag;$('#bRel').style.display=w.mag?'':'none';renderAmmo();
 }
 function renderAmmo(){
-  const w=WEAPONS[me.weapon],a=$('#ammo');
-  if(!w.mag){a.innerHTML='∞<small>enerji</small>';a.classList.remove('low');return}
-  a.innerHTML=reloading?'···<small>şarjör değişiyor</small>':`${ammo}<small>/ ${w.mag}</small>`;
-  a.classList.toggle('low',!reloading&&ammo<=w.mag*.2);
+  const w=WEAPONS[me.weapon],m=$('#mag');
+  if(!w.mag){$('#magTxt').textContent='∞';$('#rounds').innerHTML='<i style="background:#2ef2c4;box-shadow:0 0 10px #2ef2c4"></i>';m.classList.remove('low');return}
+  $('#magTxt').textContent=reloading?'···':`${ammo}/${w.mag}`;
+  $('#rounds').innerHTML=Array.from({length:w.mag},(_,i)=>`<i class="${i<ammo&&!reloading?'':'off'}"></i>`).join('');
+  m.classList.toggle('low',!reloading&&ammo<=w.mag*.2);
 }
-
+let zoom=1;
+function toggleAim(e){
+  e.preventDefault();zoom=zoom>1?1:1.8;video.style.transform=zoom>1?`scale(${zoom})`:'';
+  $('#aim').classList.toggle('on',zoom>1);$('#gun').classList.toggle('aim',zoom>1);$('#game').classList.toggle('aiming',zoom>1);
+  if(audio)nz(audio.currentTime,.04,'bandpass',1400,0,4,.25,.002,false);
+}
 async function startCam(){
   const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
   video.srcObject=st;await video.play();
@@ -390,7 +584,7 @@ function renderMe(){
   const p=players[me.id];const c=CMAP[me.color];
   const hp=solo?100:(p?p.hp:100),score=solo?soloScore:(p?p.score:0);
   $('#meTxt').innerHTML=`<b style="color:${c.c}">${esc(me.name)}</b> · ${score} puan${room&&!solo?` · Oda <b>${esc(room)}</b>`:''}`;
-  $('#hp').style.width=hp+'%';
+  $('#hpF').style.height=hp+'%';$('#hpN').textContent=hp;$('#hpv').classList.toggle('low',hp<=30);$('#lowhp').style.opacity=hp<=50?String((50-hp)/50*.9+.1):'0';
   if(p&&p.alive)$('#dead').classList.remove('on');
 }
 function renderBoard(){
@@ -400,7 +594,7 @@ function renderBoard(){
 }
 function feed(t){const d=document.createElement('div');d.className='pill';d.textContent=t;$('#feed').prepend(d);setTimeout(()=>d.remove(),4000);while($('#feed').children.length>4)$('#feed').lastChild.remove()}
 let tt;function toast(t,ms=1000,col='#fff'){const e=$('#toast');e.textContent=t;e.style.color=col;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
-function hurt(){const h=$('#hurt');h.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('on')));vib([120,60,120]);tone(audio&&audio.currentTime,.25,160,90,.3,'sawtooth')}
+function hurt(){const h=$('#hurt'),gm=$('#game');h.classList.add('on');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake');requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('on')));vib([120,60,120]);tone(audio&&audio.currentTime,.25,160,90,.3,'sawtooth')}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 // ---------- audio (synthesised in the browser) ----------
@@ -427,13 +621,14 @@ function tone(t,dur,f0,f1,gain,type='sine'){
   if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02);
 }
-function gunshot(big){
+function gunshot(kind){
   if(!audio)return;const t=audio.currentTime,j=.9+Math.random()*.2;
-  nz(t,.014,'highpass',3000,0,.7,big?1.4:1.1,.0006,false);                // supersonic crack
-  nz(t,big?.3:.22,'lowpass',7500*j,big?260:420,.8,big?1.3:1,.0015,true);   // muzzle blast
-  tone(t,big?.17:.11,big?150:210,38,big?1.1:.8);                           // chest thump
-  nz(t+.025,big?.55:.38,'bandpass',900*j,180,.6,.14,.01,true);             // room tail
-  nz(t+.035,.03,'bandpass',3200,0,5,.18,.002,false);                       // bolt / slide action
+  const P={ak:{c:1.4,lp:6000,lpe:200,bd:.36,th:118,tg:1.3,tl:.2,tail:.7},m16:{c:1.5,lp:8200,lpe:300,bd:.28,th:150,tg:1.05,tl:.15,tail:.5},pistol:{c:1.1,lp:8000,lpe:420,bd:.22,th:210,tg:.8,tl:.11,tail:.38}}[kind]||{};
+  nz(t,.014,'highpass',3000,0,.7,P.c,.0006,false);                    // supersonic crack
+  nz(t,P.bd,'lowpass',P.lp*j,P.lpe,.8,1.3,.0015,true);                // muzzle blast
+  tone(t,P.tl,P.th,36,P.tg);                                          // chest thump
+  nz(t+.025,P.tail,'bandpass',900*j,170,.6,.15,.01,true);             // room tail
+  nz(t+.035,.03,'bandpass',kind==='ak'?2400:3200,0,5,.2,.002,false);  // bolt / slide action
 }
 function casingTink(delay){
   if(!audio)return;const t=audio.currentTime+delay;
@@ -453,7 +648,7 @@ function hitTick(kill){if(!audio)return;const t=audio.currentTime;tone(t,.06,kil
 // ---------- geometry: video <-> screen (object-fit: cover) ----------
 let W=0,H=0;
 function fit(){const r=devicePixelRatio||1;if(ov.width!==Math.round(innerWidth*r)||ov.height!==Math.round(innerHeight*r)){ov.width=fxc.width=Math.round(innerWidth*r);ov.height=fxc.height=Math.round(innerHeight*r)}W=innerWidth;H=innerHeight;ctx.setTransform(r,0,0,r,0,0);fx.setTransform(r,0,0,r,0,0)}
-function cover(){const vw=video.videoWidth||1,vh=video.videoHeight||1,s=Math.max(W/vw,H/vh);return{s,ox:(W-vw*s)/2,oy:(H-vh*s)/2}}
+function cover(){const vw=video.videoWidth||1,vh=video.videoHeight||1,s=Math.max(W/vw,H/vh)*zoom;return{s,ox:(W-vw*s)/2,oy:(H-vh*s)/2}}
 function v2s(x,y){const c=cover();return[x*c.s+c.ox,y*c.s+c.oy]}
 function s2v(x,y){const c=cover();return[(x-c.ox)/c.s,(y-c.oy)/c.s]}
 
@@ -506,14 +701,14 @@ function draw(){
 }
 
 // ---------- effects: tracers, casings, sparks, hit markers, damage numbers ----------
-const tracers=[],sparks=[],casings=[],marks=[],nums=[];
+const tracers=[],sparks=[],casings=[],marks=[],nums=[],mags=[];
 function svgPt(lx,ly){const a=$('#gart'),m=a.getScreenCTM();if(!m)return[W*.7,H*.7];const p=new DOMPoint(lx,ly).matrixTransform(m);return[p.x,p.y]}
 function shootFx(w,hit){
-  const[mx,my]=svgPt(0,0),now=performance.now();
-  tracers.push({x0:mx,y0:my,x1:W/2+(Math.random()-.5)*(w.kind==='bullet'?6:0),y1:H/2+(Math.random()-.5)*(w.kind==='bullet'?6:0),t:now,hit,k:w.kind});
+  const[mx,my]=svgPt(w.mz[0],w.mz[1]),now=performance.now();
+  tracers.push({x0:mx,y0:my,x1:W/2+(Math.random()-.5)*(w.kind!=='laser'?6:0),y1:H/2+(Math.random()-.5)*(w.kind!=='laser'?6:0),t:now,hit,k:w.kind});
   if(hit)for(let i=0;i<(w.kind==='laser'?18:12);i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*320;sparks.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:now,l:250+Math.random()*250,c:w.kind==='laser'?'l':'b'})}
   else for(let i=0;i<5;i++){const a=Math.random()*Math.PI*2,v=40+Math.random()*90;sparks.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:now,l:300,c:'d'})}
-  if(w.ej){const[ex,ey]=svgPt(w.ej[0],w.ej[1]);casings.push({x:ex,y:ey,vx:180+Math.random()*160,vy:-(420+Math.random()*220),r:Math.random()*6,vr:(Math.random()<.5?-1:1)*(14+Math.random()*10),t:now,s:w.big?1:.8});casingTink(.42+Math.random()*.15)}
+  if(w.ej){const[ex,ey]=svgPt(w.ej[0],w.ej[1]);casings.push({x:ex,y:ey,vx:220+Math.random()*180,vy:-(380+Math.random()*240),r:Math.random()*6,vr:(Math.random()<.5?-1:1)*(14+Math.random()*10),t:now,s:w.kind==='pistol'?.8:1.05});casingTink(.42+Math.random()*.15)}
 }
 function hitFx(dmg){
   const now=performance.now();marks.push({t:now,kill:false});
@@ -559,6 +754,14 @@ function drawFx(){
     fx.fillStyle='#8a6418';fx.fillRect(-9,-3.6,2.2,7.2);fx.fillStyle='rgba(255,255,255,.55)';fx.fillRect(-6,-2.6,12,1.2);
     fx.restore();
   }
+  for(let i=mags.length-1;i>=0;i--){
+    const m=mags[i];if(m.y>H+80){mags.splice(i,1);continue}
+    m.vy+=1500*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;m.r+=m.vr*dt;
+    fx.save();fx.translate(m.x,m.y);fx.rotate(m.r);fx.fillStyle=m.c;fx.strokeStyle='#000';fx.lineWidth=2;fx.beginPath();
+    if(m.k==='ak'){fx.moveTo(-14,-40);fx.lineTo(14,-40);fx.quadraticCurveTo(14,10,30,40);fx.lineTo(4,48);fx.quadraticCurveTo(-12,10,-14,-40)}
+    else if(m.k==='pistol'){fx.rect(-9,-30,18,60)}else{fx.moveTo(-13,-40);fx.lineTo(13,-40);fx.lineTo(18,40);fx.lineTo(-8,42);fx.closePath()}
+    fx.fill();fx.stroke();fx.fillStyle='rgba(255,255,255,.12)';fx.fillRect(-10,-36,4,60);fx.restore();
+  }
   for(let i=marks.length-1;i>=0;i--){
     const m=marks[i],a=now-m.t,life=m.kill?600:280;if(a>life){marks.splice(i,1);continue}
     const f=1-a/life,pop=m.kill?1.4+.3*Math.min(1,a/80):1+.25*Math.max(0,1-a/60),r0=10*pop,r1=(m.kill?30:22)*pop;
@@ -578,7 +781,9 @@ function loop(){requestAnimationFrame(loop);fit();detect();draw();if(trigger&&WE
 function reload(){
   const w=WEAPONS[me.weapon];if(!w.mag||reloading||ammo===w.mag)return;
   reloading=true;renderAmmo();reloadSound(w.reload);
-  setTimeout(()=>{ammo=w.mag;reloading=false;renderAmmo()},w.reload);
+  const gk=$('#gk');gk.classList.remove('rel');void gk.getBBox();gk.classList.add('rel');
+  setTimeout(()=>{const[x,y]=svgPt(w.kind==='pistol'?200:300,250);mags.push({x,y,vx:-60+Math.random()*40,vy:120,r:0,vr:(Math.random()-.5)*4,t:performance.now(),c:w.magC,k:w.kind})},w.reload*.18);
+  setTimeout(()=>{ammo=w.mag;reloading=false;renderAmmo();gk.classList.remove('rel')},w.reload);
 }
 function fire(){
   if(calib)return;
@@ -587,7 +792,7 @@ function fire(){
   const p=players[me.id];if(!solo&&p&&!p.alive)return;
   if(w.mag&&ammo<=0){if(now-lastDry>350){dryClick();lastDry=now}trigger=false;reload();return}
   lastShot=now;if(w.mag){ammo--;renderAmmo()}
-  if(w.kind==='laser')zap();else gunshot(w.big);
+  if(w.kind==='laser')zap();else gunshot(w.kind);
   const[cx,cy]=s2v(W/2,H/2);
   const inBox=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s);
   const hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
@@ -613,6 +818,7 @@ function down(e){
 const up=()=>{trigger=false};
 for(const el of[$('#fire'),$('#ov')]){el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
 $('#bRel').onclick=()=>reload();
+$('#aim').addEventListener('pointerdown',toggleAim);
 $('#bCal').onclick=()=>{if(solo){toast('Kalibrasyon odada çalışır',1200);return}calib=true;$('#calib').classList.add('on')};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){trigger=true;fire()}if(e.code==='KeyR')reload()});
 document.addEventListener('keyup',e=>{if(e.code==='Space')trigger=false});
