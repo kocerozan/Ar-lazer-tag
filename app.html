@@ -88,8 +88,8 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
         <li>Nişangahı rakibin vücuduna getir. Boşluğa gelen atış sayılmaz.</li>
         <li>AK-47 ve M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
         <li>Bir büyük, bir küçük silah seç. Oyunda AIM'in yanındaki butonla ikisi arasında geçiş yap.</li>
-        <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. AIM'de artı kaybolur, silahın gez ve arpacığıyla nişan alırsın. Her silah 2 yedek şarjörle başlar.</li>
-        <li>Oyun başında telefonu yavaşça kendi etrafında çevirerek etrafını tara. Sonra yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
+        <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. AIM'de artı kaybolur, silahın gez ve arpacığıyla nişan alırsın. Şarjör sınırsız, sadece değiştirmen gerekir.</li>
+        <li style="display:none">Oyun başında telefonu yavaşça kendi etrafında çevirerek etrafını tara. Sonra yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
         <li>İstersen ayrıca bir QR mühimmat noktası da koyabilirsin. <a href="ammo.html" target="_blank" style="color:#2ef2c4">Mühimmat QR kodunu aç / yazdır</a></li>
         <li>Renk tanınmazsa oyun içinde “Rengimi ayarla” ile kendi tişörtünü tarat.</li>
       </ol></div>
@@ -217,7 +217,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 <script src="w3d.bundle.js?v=2.6"></script>
 <script>
 {
-const VERSION='2.7';
+const VERSION='2.8';
 addEventListener('error',e=>{try{feed('Hata: '+String(e.message||e).slice(0,80))}catch(_){}});
 addEventListener('unhandledrejection',e=>{try{feed('Hata: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))}catch(_){}});
 const COLORS=[
@@ -444,7 +444,7 @@ const WEAPONS={
   ak:{cls:'big',n:'AK-47 Kalaşnikof',d:'Hasar 18 · Otomatik · 30 mermi',dmg:18,rate:100,auto:true,mag:30,reload:2500,kind:'ak',fk:'rifle',model:'models/ak47.glb',magC:'#8a3d14',mk:'ak'},
   m4:{cls:'big',n:'M4A1',d:'Hasar 16 · Otomatik · 30 mermi',dmg:16,rate:85,auto:true,mag:30,reload:2200,kind:'m16',fk:'rifle',model:'models/m4a1.glb',magC:'#202326',mk:'m'},
   scar:{cls:'big',n:'SCAR-L',d:'Hasar 17 · Otomatik · 30 mermi',dmg:17,rate:95,auto:true,mag:30,reload:2300,kind:'m16',fk:'rifle',model:'models/scar.glb',magC:'#6b5a3e',mk:'m'},};
-const THUMB={};const START_MAGS=2,MAX_MAGS=6;
+const THUMB={};const START_MAGS=Infinity,MAX_MAGS=Infinity,UNLIMITED=true;
 
 const DAMAGE_KILL=40,RESPAWN=5000,PREFIX='arlazertag-v1-';
 const $=s=>document.querySelector(s);
@@ -501,7 +501,7 @@ async function start(mode){
   else feed(`${room} odasına bağlandın`);
   renderMe();
   requestAnimationFrame(loop);
-  setTimeout(startScan,600);
+  if(!UNLIMITED)setTimeout(startScan,600);
 }
 $('#bHost').onclick=()=>start('host');
 $('#bJoin').onclick=()=>start('join');
@@ -520,7 +520,7 @@ function equip(k){
 function renderAmmo(){
   const w=WEAPONS[me.weapon],m=$('#mag');
   if(!w.mag){$('#spare').textContent='enerji';$('#spare').classList.remove('none');$('#magTxt').textContent='∞';$('#rounds').innerHTML='<i style="background:#2ef2c4;box-shadow:0 0 10px #2ef2c4"></i>';m.classList.remove('low');return}
-  $('#magTxt').textContent=reloading?'···':`${ammo}/${w.mag}`;$('#spare').textContent=`${magsBy[me.weapon]??START_MAGS} şarjör`;$('#spare').classList.toggle('none',!(magsBy[me.weapon]>0));
+  $('#magTxt').textContent=reloading?'···':`${ammo}/${w.mag}`;$('#spare').textContent=UNLIMITED?'∞ şarjör':`${magsBy[me.weapon]??START_MAGS} şarjör`;$('#spare').classList.toggle('none',!(magsBy[me.weapon]>0));
   $('#rounds').innerHTML=Array.from({length:w.mag},(_,i)=>`<i class="${i<ammo&&!reloading?'':'off'}"></i>`).join('');
   m.classList.toggle('low',!reloading&&ammo<=w.mag*.2);
 }
@@ -564,7 +564,7 @@ async function loadModel(){
     say('Yapay zekâ yükleniyor (2/3)…');
     const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
     say('Yapay zekâ yükleniyor (3/3)…');
-    const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',scoreThreshold:.45,categoryAllowlist:['person'],maxResults:6});
+    const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',scoreThreshold:.32,categoryAllowlist:['person'],maxResults:6});
     let m;
     try{m=await v.ObjectDetector.createFromOptions(fs,opt('GPU'));const c=document.createElement('canvas');c.width=64;c.height=64;m.detectForVideo(c,performance.now())}
     catch(e){console.warn('GPU yok, CPU',e);m=await v.ObjectDetector.createFromOptions(fs,opt('CPU'))}
@@ -572,6 +572,24 @@ async function loadModel(){
     try{seg=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SEG,delegate:'CPU'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});seg.segment(sq,()=>{})}catch(e){console.warn('segmenter yok',e);seg=null}
     clearTimeout(t);if(L)L.remove();
   }catch(e){clearTimeout(t);console.error(e);say('Model yüklenemedi: '+String(e.message||e).slice(0,60))}
+}
+// Find a person straight from the silhouette model around the aim point; returns a box in video pixels or null
+function segHit(cx,cy){
+  if(!seg)return null;const vw=video.videoWidth,vh=video.videoHeight;if(!vw)return null;
+  const side=Math.min(vw,vh),x0=Math.max(0,Math.min(vw-side,cx-side/2)),y0=Math.max(0,Math.min(vh-side,cy-side/2)),k=256/side;
+  qx.drawImage(video,x0,y0,side,side,0,0,256,256);let box=null;
+  try{seg.segment(sq,r=>{const m=r.confidenceMasks[0],a=m.getAsFloat32Array(),w=m.width,h=m.height;
+    const px=Math.round((cx-x0)*k*w/256),py=Math.round((cy-y0)*k*h/256);let s_=0,n=0;
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=w||Y>=h)continue;s_+=a[Y*w+X];n++}
+    if(!n||s_/n<.5)return;
+    // flood fill the connected silhouette from the aim point to get that person's box
+    const seen=new Uint8Array(w*h),st=[py*w+px];seen[py*w+px]=1;let minX=px,maxX=px,minY=py,maxY=py,cnt=0;
+    while(st.length){const i=st.pop(),X=i%w,Y=(i/w)|0;cnt++;if(X<minX)minX=X;if(X>maxX)maxX=X;if(Y<minY)minY=Y;if(Y>maxY)maxY=Y;
+      for(const j of[i-1,i+1,i-w,i+w]){if(j<0||j>=w*h||seen[j])continue;const jx=j%w;if(Math.abs(jx-X)>1)continue;if(a[j]>.5){seen[j]=1;st.push(j)}}}
+    if(cnt<w*h*.01)return;const f=side/w;
+    box=[x0+minX*f,y0+minY*f,(maxX-minX+1)*f,(maxY-minY+1)*f];
+  })}catch(e){}
+  return box;
 }
 function onBody(b,cx,cy){
   const core=()=>cx>b[0]+b[2]*.28&&cx<b[0]+b[2]*.72;
@@ -857,7 +875,7 @@ function noMags(){toast('Şarjör kalmadı! Mühimmat noktasına git',1800,'#ffd
 function reload(){
   const w=WEAPONS[me.weapon];if(!w.mag||reloading||swapping||ammo===w.mag)return;
   if(!(magsBy[me.weapon]>0)){noMags();return}
-  magsBy[me.weapon]--;reloading=true;trigger=false;renderAmmo();reloadSound(w.reload);
+  if(!UNLIMITED)magsBy[me.weapon]--;reloading=true;trigger=false;renderAmmo();reloadSound(w.reload);
   const gk=$('#gk');
   if(w.model)with3D(W=>W.reload(w.reload));else{gk.classList.remove('rel');void gk.getBBox();gk.classList.add('rel')}
   setTimeout(()=>{const[x,y]=w.model&&window.W3D?window.W3D.magPos():svgPt(300,250);mags.push({x,y,vx:-60+Math.random()*40,vy:120,r:0,vr:(Math.random()-.5)*4,t:performance.now(),c:w.magC,k:w.mk})},w.reload*.2);
@@ -947,7 +965,8 @@ function fire(){
   try{if(w.kind==='laser')zap();else gunshot(w.kind)}catch(e){console.warn(e)}
   const[cx,cy]=s2v(W/2,H/2);
   const inBox=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s);
-  const hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
+  let hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
+  if(!hit&&model&&!inBox.length){const b=segHit(cx,cy);if(b)hit={b,s:.5,who:null}}
   shootFx(w,!!hit);
   if(w.model){if(window.W3D)window.W3D.kick(w.fk==='pistol'?(w.kind==='deagle'?1.4:1):.55)}
   else{const g=$('#gun'),k_=$('#gk');g.classList.add('fire');k_.classList.add('kick');setTimeout(()=>{g.classList.remove('fire');k_.classList.remove('kick')},w.auto?45:80)}
