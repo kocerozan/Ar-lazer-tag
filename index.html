@@ -121,8 +121,6 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <div id="dead"><div>VURULDUN<small id="deadTxt"></small></div></div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
@@ -177,11 +175,24 @@ async function startCam(){
   const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
   video.srcObject=st;await video.play();
 }
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODEL='https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
 async function loadModel(){
-  try{model=await cocoSsd.load({base:'lite_mobilenet_v2'});$('#load').remove()}
-  catch(e){$('#load').textContent='Model yüklenemedi, internet bağlantını kontrol et.'}
+  const L=$('#load'),say=t=>{if(L)L.textContent=t};
+  const t=setTimeout(()=>say('Model hâlâ yükleniyor… internet yavaş olabilir'),20000);
+  try{
+    say('Yapay zekâ yükleniyor (1/3)…');
+    const v=await import(MP+'/vision_bundle.mjs');
+    say('Yapay zekâ yükleniyor (2/3)…');
+    const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+    say('Yapay zekâ yükleniyor (3/3)…');
+    const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',scoreThreshold:.45,categoryAllowlist:['person'],maxResults:6});
+    let m;
+    try{m=await v.ObjectDetector.createFromOptions(fs,opt('GPU'));const c=document.createElement('canvas');c.width=64;c.height=64;m.detectForVideo(c,performance.now())}
+    catch(e){console.warn('GPU yok, CPU',e);m=await v.ObjectDetector.createFromOptions(fs,opt('CPU'))}
+    model=m;clearTimeout(t);if(L)L.remove();
+  }catch(e){clearTimeout(t);console.error(e);say('Model yüklenemedi: '+String(e.message||e).slice(0,60))}
 }
-
 // ---------- network (PeerJS, host relays) ----------
 function hostRoom(){
   isHost=true;room=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join('');
@@ -291,11 +302,14 @@ function dominantHue(){
 }
 
 // ---------- loop ----------
-async function detect(){
-  if(!model||busy||video.readyState<2)return;busy=true;
-  try{const r=await model.detect(video,6,.5);const k=grab();
-    dets=r.filter(d=>d.class==='person').map(d=>({b:d.bbox,s:d.score,who:k?identify(d.bbox,k):null}));
-  }catch(e){}busy=false;
+let lastDet=0,lastTs=0;
+function detect(){
+  if(!model||video.readyState<2)return;
+  const now=performance.now();if(now-lastDet<80)return;lastDet=now;
+  try{const ts=Math.max(now,lastTs+1);lastTs=ts;
+    const r=model.detectForVideo(video,ts);const k=grab();
+    dets=r.detections.map(d=>{const bb=d.boundingBox,b=[bb.originX,bb.originY,bb.width,bb.height];return{b,s:d.categories[0]?d.categories[0].score:0,who:k?identify(b,k):null}});
+  }catch(e){}
 }
 function draw(){
   ctx.clearRect(0,0,W,H);const [cx,cy]=s2v(W/2,H/2);let lock=false;
