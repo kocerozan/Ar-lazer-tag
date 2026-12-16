@@ -208,7 +208,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script type="module">import * as W from './w3d.js?v=2.5';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
+<script type="module">import * as W from './w3d.js?v=2.5.1';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
 <script>
 {
 const VERSION='2.5';
@@ -870,6 +870,7 @@ function pickCrate(){
 function drawCrateHint(i){
   fx.save();fx.font='800 15px system-ui,sans-serif';fx.textAlign='center';const label=`ŞARJÖR · ${i.steps} adım`;
   if(i.on){fx.fillStyle='rgba(0,0,0,.55)';const tw=fx.measureText(label).width+18;fx.fillRect(i.x-tw/2,i.y-70,tw,26);fx.fillStyle='#2ef2c4';fx.fillText(label,i.x,i.y-52)}
+  else if(i.below){const x=W/2,y=H-150;fx.fillStyle='rgba(0,0,0,.55)';fx.beginPath();fx.arc(x,y,30,0,Math.PI*2);fx.fill();fx.fillStyle='#2ef2c4';fx.beginPath();fx.moveTo(x,y+16);fx.lineTo(x-13,y-8);fx.lineTo(x+13,y-8);fx.closePath();fx.fill();fx.fillStyle='#fff';fx.fillText('Aşağı bak · '+label,x,y+50)}
   else{const x=i.side<0?60:W-130,y=H*.42;fx.fillStyle='rgba(0,0,0,.55)';fx.beginPath();fx.arc(x,y,30,0,Math.PI*2);fx.fill();
     fx.fillStyle='#2ef2c4';fx.beginPath();const d=i.side<0?-1:1;fx.moveTo(x+d*16,y);fx.lineTo(x-d*8,y-13);fx.lineTo(x-d*8,y+13);fx.closePath();fx.fill();
     fx.fillStyle='#fff';fx.fillText(label,x,y+50)}

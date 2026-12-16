@@ -126,7 +126,7 @@ export function step(){if(!wcam||!hasOri)return;player.addScaledVector(fwd(),STE
 export function spawnCrate(minSteps=5,maxSteps=10){
   ensureWorld();if(crate)world.remove(crate);crate=makeCrate();
   let dir=fwd(),d=(minSteps+Math.random()*(maxSteps-minSteps))*STEP;
-  if(hasOri){dir.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()<.5?-1:1)*(Math.PI*.35+Math.random()*Math.PI*.55))}else{d=3.2}
+  if(hasOri){dir.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()<.5?-1:1)*(Math.PI*.35+Math.random()*Math.PI*.55))}else{d=4.6}
   crate.position.copy(player).addScaledVector(dir,d);crate.position.y=-EYE+.17;crate.rotation.y=Math.random()*Math.PI;world.add(crate);
 }
 export function removeCrate(){if(crate&&world)world.remove(crate);crate=null}
@@ -135,7 +135,7 @@ export function crateInfo(){
   if(!crate||!wcam)return null;const to=crate.position.clone().sub(player);to.y=0;const dist=to.length();
   const v=crate.position.clone();v.project(wcam);const behind=v.z>1;const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight;
   const on=!behind&&Math.abs(v.x)<1&&Math.abs(v.y)<1;const f=fwd();const side=Math.sign(f.x*to.z-f.z*to.x)||1;
-  return{dist,steps:Math.max(0,Math.round(dist/STEP)),on,x:sx,y:sy,side,behind};
+  const below=!behind&&Math.abs(v.x)<1&&v.y<-1;return{dist,steps:Math.max(0,Math.round(dist/STEP)),on,x:sx,y:sy,side,behind,below};
 }
 function renderWorld(){
   if(!world||!crate)return;wcam.position.copy(player);const t=performance.now()/1000;
