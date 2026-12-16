@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#06090d">
 <title>AR Lazer Tag</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 :root{--acc:#2ef2c4;--ink:#f3f6fa;--dim:#8a97a8;--panel:rgba(8,12,18,.72);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -90,7 +89,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
         <li>AK-47 ve M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
         <li>Bir büyük, bir küçük silah seç. Oyunda AIM'in yanındaki butonla ikisi arasında geçiş yap.</li>
         <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. AIM'de artı kaybolur, silahın gez ve arpacığıyla nişan alırsın. Her silah 2 yedek şarjörle başlar.</li>
-        <li>Yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
+        <li>Oyun başında telefonu yavaşça kendi etrafında çevirerek etrafını tara. Sonra yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
         <li>İstersen ayrıca bir QR mühimmat noktası da koyabilirsin. <a href="ammo.html" target="_blank" style="color:#2ef2c4">Mühimmat QR kodunu aç / yazdır</a></li>
         <li>Renk tanınmazsa oyun içinde “Rengimi ayarla” ile kendi tişörtünü tarat.</li>
       </ol></div>
@@ -170,6 +169,10 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 #calib.on{display:grid}
 #calib div{width:34vmin;height:34vmin;border:3px dashed #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
 #calib p{position:absolute;top:14%;left:0;right:0;text-align:center;font-weight:700;padding:0 20px}
+#scan{position:absolute;inset:0;display:none;place-items:center;z-index:8;pointer-events:none}#scan.on{display:grid}
+#scan .box{pointer-events:auto;background:rgba(6,9,13,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:18px 22px;text-align:center;max-width:380px;display:grid;gap:10px;justify-items:center}
+#scan b{font-size:22px}#scan p{margin:0;color:#c9d2dc;font-size:14px}
+#scan .ring{position:relative;width:110px;height:110px}#scan .ring svg{width:100%;height:100%}#scanPct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:22px}
 #rotate{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:#06090d;z-index:20;padding:30px}
 #rotate svg{width:90px;height:90px;margin-bottom:16px;animation:rot 2.2s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
@@ -202,16 +205,21 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <div id="tools"><button class="sec" id="bCal">Rengimi ayarla</button><button class="sec" id="bQuit">Çık</button></div>
   <button id="fire" aria-label="Ateş et">ATEŞ</button>
   <div id="calib"><p>Kamerayı kendi tişörtüne doğrult, kare tişörtle dolunca ekrana dokun</p><div></div></div>
+  <div id="scan"><div class="box"><b>Etrafını tara</b><p id="scanTxt">Telefonu yatay tut ve yavaşça kendi etrafında dön. Mühimmat kutusu taradığın yerlerden birine konacak.</p>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="scanArc" cx="60" cy="60" r="52" stroke="#2ef2c4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="0 327" transform="rotate(-90 60 60)"/></svg><span id="scanPct">0%</span></div>
+    <button class="sec" id="scanSkip">Atla</button></div></div>
   <div id="dead"><div>VURULDUN<small id="deadTxt"></small></div></div>
   <div id="rotate"><div><svg viewBox="0 0 90 90" fill="none" stroke="#2ef2c4" stroke-width="4"><rect x="27" y="8" width="36" height="74" rx="8"/><circle cx="45" cy="72" r="3" fill="#2ef2c4"/></svg><div style="font-size:22px;font-weight:800">Telefonu yatay çevir</div><p style="color:#8a97a8;margin:8px 0 0">Oyun yatay ekranda oynanır</p></div></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script type="module">import * as W from './w3d.js?v=2.5.4';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
+<script src="w3d.bundle.js?v=2.6"></script>
 <script>
 {
-const VERSION='2.5';
+const VERSION='2.6';
+addEventListener('error',e=>{try{feed('Hata: '+String(e.message||e).slice(0,80))}catch(_){}});
+addEventListener('unhandledrejection',e=>{try{feed('Hata: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))}catch(_){}});
 const COLORS=[
   {k:'red',n:'Kırmızı',h:356,c:'#ff3b3b'},{k:'orange',n:'Turuncu',h:24,c:'#ff8a1f'},
   {k:'yellow',n:'Sarı',h:52,c:'#ffd60a'},{k:'green',n:'Yeşil',h:135,c:'#2ecc55'},
@@ -488,6 +496,7 @@ async function start(mode){
   else joinRoom();
   renderMe();
   requestAnimationFrame(loop);
+  setTimeout(startScan,600);
 }
 $('#bHost').onclick=()=>start('host');
 $('#bJoin').onclick=()=>start('join');
@@ -826,7 +835,7 @@ function drawFx(){
   }
   fx.restore();
 }
-function loop(){requestAnimationFrame(loop);fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx();crateTick()}
+function loop(){requestAnimationFrame(loop);scanTick();fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx();crateTick()}
 
 // ---------- fire / reload ----------
 function noMags(){toast('Şarjör kalmadı! Mühimmat noktasına git',1800,'#ffd166')}
@@ -852,12 +861,29 @@ function listenMotion(){addEventListener('devicemotion',e=>{
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);gEst=gEst*.92+m*.08;const d=m-gEst,now=performance.now();
   if(!stepUp&&d>1.4&&now-lastStep>320){stepUp=true;lastStep=now;if(window.W3D)window.W3D.step()}else if(d<.4)stepUp=false})}
 // ---------- ammo crate on the floor ----------
-let crateDue=performance.now()+6000;
+let crateDue=Infinity,scanning=false,scanSeen=new Set(),scanDirs=[],gotOri=false;
+function startScan(){
+  scanning=true;$('#scan').classList.add('on');
+  setTimeout(()=>{if(scanning&&!gotOri){$('#scanTxt').textContent='Hareket ve yön sensörü kapalı. Kutu önüne konacak, ona dokunarak alabilirsin.';setTimeout(()=>finishScan(),2200)}},2500);
+}
+function scanTick(){
+  if(!scanning||!window.W3D||!window.W3D.hasOrientation())return;gotOri=true;
+  const h=window.W3D.heading(),sec=Math.floor(h/30)%12;if(!scanSeen.has(sec)){scanSeen.add(sec);scanDirs.push(h);if(audio)tone(audio.currentTime,.04,1200+scanSeen.size*60,0,.08,'triangle')}
+  const p=Math.min(1,scanSeen.size/9);$('#scanArc').setAttribute('stroke-dasharray',`${p*327} 327`);$('#scanPct').textContent=Math.round(p*100)+'%';
+  if(p>=1)finishScan();
+}
+function finishScan(){
+  if(!scanning)return;scanning=false;$('#scan').classList.remove('on');
+  const W3=window.W3D;if(!W3)return;
+  const h=W3.hasOrientation()?(scanDirs.length?scanDirs[Math.random()*scanDirs.length|0]:W3.heading()+180):0;
+  W3.spawnCrateAt(h,4,8);toast('Mühimmat kutusu yerleştirildi',1500,'#2ef2c4');feed('Oku takip et, kutuya yürü');crateDue=Infinity;
+}
+$('#scanSkip').addEventListener('click',()=>{scanSeen=new Set([0,1,2,3,4,5,6,7,8]);finishScan()});
 const loadout=()=>[me.primary,me.secondary];
 function needMags(){return loadout().some(k=>(magsBy[k]??START_MAGS)<MAX_MAGS)}
 function crateTick(){
   const W3=window.W3D;if(!W3||!W3.crateInfo)return;const info=W3.crateInfo(),now=performance.now();
-  if(!info){if(now>crateDue&&needMags()){W3.spawnCrate(5,10);feed('Yakında bir mühimmat kutusu var: oku takip et')}return}
+  if(!info){if(now>crateDue&&needMags()){const h=scanDirs.length?scanDirs[Math.random()*scanDirs.length|0]:W3.heading()+180;W3.spawnCrateAt(h,4,9);feed('Yeni mühimmat kutusu: oku takip et')}return}
   if(info.on&&info.dist<1.6)pickCrate();
   else drawCrateHint(info);
 }

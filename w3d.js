@@ -91,7 +91,8 @@ export function thumbs(files,w=240,h=96){
 }
 
 // ---------- world layer: a 3D ammo crate standing on the floor (dead reckoning with compass + steps) ----------
-let world=null,wcam=null,crate=null,hasOri=false,wzoom=1;const player=new THREE.Vector3();
+let world=null,wcam=null,crate=null,hasOri=false,wzoom=1,stepCount=0;
+export const steps=()=>stepCount;const player=new THREE.Vector3();
 const EYE=1.4,STEP=.7;
 const _z=new THREE.Vector3(0,0,1),_e=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
 function crateTexture(){
@@ -115,14 +116,20 @@ function makeCrate(){
   return grp;
 }
 function ensureWorld(){
-  if(world)return;world=new THREE.Scene();world.environment=scene.environment;
+  if(world||!scene)return;world=new THREE.Scene();world.environment=scene.environment;
   world.add(new THREE.HemisphereLight(0xe8eef5,0x5a4a3a,1.1));const d=new THREE.DirectionalLight(0xffffff,1.8);d.position.set(-1,3,1);world.add(d);
   wcam=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.05,200);resize();
 }
-export function setOrientation(a,b,g,o){ensureWorld();hasOri=true;const D=Math.PI/180;_e.set(b*D,a*D,-g*D,'YXZ');wcam.quaternion.setFromEuler(_e);wcam.quaternion.multiply(_q1);wcam.quaternion.multiply(_q0.setFromAxisAngle(_z,-o*D))}
+export function setOrientation(a,b,g,o){ensureWorld();if(!wcam)return;hasOri=true;const D=Math.PI/180;_e.set(b*D,a*D,-g*D,'YXZ');wcam.quaternion.setFromEuler(_e);wcam.quaternion.multiply(_q1);wcam.quaternion.multiply(_q0.setFromAxisAngle(_z,-o*D))}
 export const hasOrientation=()=>hasOri;
 function fwd(){const v=new THREE.Vector3(0,0,-1).applyQuaternion(wcam.quaternion);v.y=0;if(v.lengthSq()<1e-4)v.set(0,0,-1);return v.normalize()}
-export function step(){if(!wcam||!hasOri)return;player.addScaledVector(fwd(),STEP)}
+export function step(){if(!wcam||!hasOri)return;stepCount++;player.addScaledVector(fwd(),STEP)}
+export function heading(){if(!wcam)return 0;const f=fwd();return (Math.atan2(f.x,-f.z)*180/Math.PI+360)%360}
+export function spawnCrateAt(deg,minSteps=4,maxSteps=8){
+  ensureWorld();if(crate)world.remove(crate);crate=makeCrate();const r=deg*Math.PI/180,dir=new THREE.Vector3(Math.sin(r),0,-Math.cos(r));
+  const d=hasOri?(minSteps+Math.random()*(maxSteps-minSteps))*STEP:4.6;if(!hasOri)dir.set(0,0,-1);
+  crate.position.copy(player).addScaledVector(dir,d);crate.position.y=-EYE+.17;crate.rotation.y=Math.random()*Math.PI;world.add(crate);
+}
 export function spawnCrate(minSteps=5,maxSteps=10){
   ensureWorld();if(crate)world.remove(crate);crate=makeCrate();
   let dir=fwd(),d=(minSteps+Math.random()*(maxSteps-minSteps))*STEP;
