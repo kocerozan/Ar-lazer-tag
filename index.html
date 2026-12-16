@@ -77,9 +77,12 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 @keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-weight:800;font-size:26px;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center;white-space:nowrap}
 #toast.on{opacity:1}
-#gun{position:absolute;right:-6vw;bottom:-2vh;width:min(62vw,340px);pointer-events:none;transform-origin:70% 100%;transition:transform .08s}
-#gun.kick{transform:translate(4%,6%) rotate(4deg)}
-#flash{opacity:0}#gun.kick #flash{opacity:1}
+#gun{position:absolute;right:-8vw;bottom:-6vh;width:min(70vw,380px);pointer-events:none;animation:sway 3.2s ease-in-out infinite;overflow:visible}
+@keyframes sway{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-4px,5px) rotate(-.8deg)}}
+#gk{transition:transform .09s ease-out}#gk.kick{transform:translate(16px,18px)}
+#flash{opacity:0;transition:opacity .06s}#gun.fire #flash{opacity:1}
+.coil{animation:pulse 1.6s ease-in-out infinite}.coil:nth-of-type(2){animation-delay:.2s}.coil:nth-of-type(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 #fire{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 22px);width:96px;height:96px;border-radius:50%;background:rgba(255,59,92,.88);color:#fff;font-size:15px;letter-spacing:.04em;box-shadow:0 0 0 6px rgba(255,59,92,.25)}
 #tools{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;gap:8px;flex-wrap:wrap;max-width:55vw}
 #tools button{min-height:44px;padding:10px 14px;font-size:14px}
@@ -106,14 +109,41 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <div id="toast"></div>
   <div id="feed"></div>
   <div id="load">Yapay zekâ modeli yükleniyor…</div>
-  <svg id="gun" viewBox="0 0 300 260">
-    <defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4654"/><stop offset="1" stop-color="#151b23"/></linearGradient></defs>
-    <g id="flash"><circle cx="58" cy="40" r="34" fill="#2ef2c4" opacity=".35"/><circle cx="58" cy="40" r="16" fill="#e9fff9"/></g>
-    <path d="M48 52 L92 28 L240 150 L250 260 L150 260 L120 170 Z" fill="url(#gb)" stroke="#0b0f14" stroke-width="3"/>
-    <path d="M70 46 L96 32 L210 130" stroke="#2ef2c4" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path d="M150 170 L200 150 L230 260 L170 260 Z" fill="#0f141b"/>
-    <rect x="44" y="34" width="30" height="20" rx="5" transform="rotate(-28 59 44)" fill="#0b0f14"/>
-    <circle cx="160" cy="118" r="9" fill="#ff3b5c"/>
+  <svg id="gun" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6b7d"/><stop offset=".45" stop-color="#2a3340"/><stop offset="1" stop-color="#11161d"/></linearGradient>
+      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8edf3"/><stop offset=".5" stop-color="#b9c3cf"/><stop offset="1" stop-color="#6c7886"/></linearGradient>
+      <linearGradient id="ge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8fff0"/><stop offset="1" stop-color="#14c79d"/></linearGradient>
+      <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="gf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b8fff0"/><stop offset="1" stop-color="#2ef2c4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="flash"><circle cx="40" cy="48" r="42" fill="url(#gf)"/><path d="M40 4 L46 40 L84 48 L46 56 L40 92 L34 56 L-4 48 L34 40Z" fill="#e9fff9" opacity=".85"/></g>
+    <g id="gk"><g transform="translate(40 48) rotate(48)">
+      <!-- grip -->
+      <path d="M196 30 L250 30 L262 128 Q263 140 250 140 L222 140 Q212 140 210 128Z" fill="url(#gm)" stroke="#0a0e13" stroke-width="2.5"/>
+      <path d="M214 46 L246 46 M216 62 L248 62 M218 78 L250 78 M220 94 L252 94 M222 110 L254 110" stroke="#0a0e13" stroke-width="3" opacity=".6"/>
+      <!-- body -->
+      <path d="M104 -26 L262 -26 Q272 -26 272 -16 L272 30 Q272 38 262 38 L132 38 L104 20Z" fill="url(#gw)" stroke="#0a0e13" stroke-width="2.5"/>
+      <path d="M150 -26 L150 38 M226 -26 L226 38" stroke="#7d8897" stroke-width="1.5"/>
+      <path d="M160 -14 L216 -14 L216 6 L160 6Z" fill="#141a22" stroke="#0a0e13" stroke-width="1.5"/>
+      <rect x="166" y="-9" width="44" height="10" rx="3" fill="url(#ge)" filter="url(#gl)"/>
+      <!-- top sight -->
+      <path d="M130 -26 L134 -44 L222 -44 L226 -26Z" fill="#1d252f" stroke="#0a0e13" stroke-width="2"/>
+      <rect x="196" y="-56" width="30" height="14" rx="4" fill="#1d252f" stroke="#0a0e13" stroke-width="2"/>
+      <circle cx="198" cy="-49" r="4.5" fill="#ff3b5c" filter="url(#gl)"/>
+      <!-- energy cell -->
+      <rect x="140" y="38" width="56" height="18" rx="5" fill="#141a22" stroke="#0a0e13" stroke-width="2"/>
+      <rect x="146" y="43" width="44" height="8" rx="3" fill="url(#ge)" filter="url(#gl)"/>
+      <!-- barrel -->
+      <rect x="4" y="-12" width="110" height="24" rx="5" fill="url(#gm)" stroke="#0a0e13" stroke-width="2.5"/>
+      <path d="M8 -6 L110 -6" stroke="#8b98a8" stroke-width="2" opacity=".7"/>
+      <rect class="coil" x="34" y="-17" width="9" height="34" rx="3" fill="#2ef2c4" filter="url(#gl)"/>
+      <rect class="coil" x="56" y="-17" width="9" height="34" rx="3" fill="#2ef2c4" filter="url(#gl)"/>
+      <rect class="coil" x="78" y="-17" width="9" height="34" rx="3" fill="#2ef2c4" filter="url(#gl)"/>
+      <!-- emitter -->
+      <path d="M-8 -16 L14 -16 L14 16 L-8 16 Q-14 0 -8 -16Z" fill="#1d252f" stroke="#0a0e13" stroke-width="2.5"/>
+      <ellipse cx="-9" cy="0" rx="4" ry="11" fill="#b8fff0" filter="url(#gl)"/>
+    </g></g>
   </svg>
   <div id="tools"><button class="sec" id="bCal">Rengimi ayarla</button><button class="sec" id="bQuit">Çık</button></div>
   <button id="fire" aria-label="Ateş et">ATEŞ</button>
@@ -325,17 +355,49 @@ function draw(){
   }
   ctx.setLineDash([]);$('#cross').classList.toggle('lock',lock);
 }
-function loop(){requestAnimationFrame(loop);fit();detect();draw()}
+const tracers=[],sparks=[];
+function muzzle(){const r=$('#gun').getBoundingClientRect(),k=r.width/300;return[r.left+40*k,r.top+48*k]}
+function shootFx(hit){
+  const[mx,my]=muzzle(),now=performance.now();tracers.push({x0:mx,y0:my,x1:W/2,y1:H/2,t:now,hit});
+  if(hit)for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*320;sparks.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:now,l:250+Math.random()*250})}
+}
+let lastFx=performance.now();
+function drawFx(){
+  const now=performance.now(),dt=Math.min(.05,(now-lastFx)/1000);lastFx=now;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let i=tracers.length-1;i>=0;i--){
+    const t=tracers[i],age=now-t.t;if(age>320){tracers.splice(i,1);continue}
+    const p=Math.min(1,age/90),q=Math.max(0,p-.4),fade=1-age/320;
+    const L=(f)=>[t.x0+(t.x1-t.x0)*f,t.y0+(t.y1-t.y0)*f];
+    const[hx,hy]=L(p),[tx,ty]=L(q);
+    // residual beam
+    const g=ctx.createLinearGradient(t.x0,t.y0,hx,hy);g.addColorStop(0,`rgba(46,242,196,${.05*fade})`);g.addColorStop(1,`rgba(46,242,196,${.45*fade})`);
+    ctx.strokeStyle=g;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(t.x0,t.y0);ctx.lineTo(hx,hy);ctx.stroke();
+    // bright bolt
+    ctx.strokeStyle=`rgba(46,242,196,${.9*fade})`;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${fade})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.stroke();
+    if(p===1){const ra=(age-90)/230;ctx.strokeStyle=t.hit?`rgba(255,80,110,${1-ra})`:`rgba(46,242,196,${.7*(1-ra)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x1,t.y1,6+ra*(t.hit?46:22),0,Math.PI*2);ctx.stroke()}
+  }
+  for(let i=sparks.length-1;i>=0;i--){
+    const s_=sparks[i],a=now-s_.t;if(a>s_.l){sparks.splice(i,1);continue}
+    s_.vy+=600*dt;const x0=s_.x,y0=s_.y;s_.x+=s_.vx*dt;s_.y+=s_.vy*dt;const f=1-a/s_.l;
+    ctx.strokeStyle=`rgba(255,${150+f*100|0},90,${f})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(s_.x,s_.y);ctx.stroke();
+  }
+  ctx.restore();
+}
+function loop(){requestAnimationFrame(loop);fit();detect();draw();drawFx()}
 
 // ---------- fire ----------
 function fire(){
   if(calib)return;
   const now=performance.now();if(now-lastShot<COOLDOWN)return;
   const p=players[me.id];if(!solo&&p&&!p.alive)return;
-  lastShot=now;zap();const g=$('#gun');g.classList.add('kick');setTimeout(()=>g.classList.remove('kick'),90);
-  if(!model){toast('Model yükleniyor…');return}
+  lastShot=now;zap();
   const[cx,cy]=s2v(W/2,H/2);
   const hit=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s)[0];
+  shootFx(!!hit);
+  const g=$('#gun'),k_=$('#gk');g.classList.add('fire');k_.classList.add('kick');setTimeout(()=>{g.classList.remove('fire');k_.classList.remove('kick')},90);
+  if(!model){toast('Model yükleniyor…');return}
   if(!hit)return;
   const k=grab();const who=k?identify(hit.b,k):hit.who;
   if(!who){toast('Renk tanınmadı',800,'#ffd166');return}
