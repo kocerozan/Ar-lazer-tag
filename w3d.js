@@ -34,17 +34,24 @@ export function init(cv){
   muzzleObj=new THREE.Object3D();ejectObj=new THREE.Object3D();magObj=new THREE.Object3D();
   resize();addEventListener('resize',resize);ready=true;
 }
-function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?50:62;cam.updateProjectionMatrix()}
+function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?50:62;cam.updateProjectionMatrix();if(wcam){wcam.aspect=w/h;wcam.fov=(w>h?44:60)/wzoom;wcam.updateProjectionMatrix()}}
 export async function load(file){
   if(cache[file])return cache[file];
   const g=await loader.loadAsync(file);const o=g.scene;
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;const m=n.material;if(m){m.envMapIntensity=.9;if(m.metalness!==undefined&&m.metalness<.3)m.metalness=.35;if(m.roughness!==undefined)m.roughness=Math.min(m.roughness,.7)}}});
   const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
-  o.position.sub(c);const wrap=new THREE.Group();wrap.add(o);
-  return cache[file]={obj:wrap,size:s};
+  o.position.sub(c);const wrap=new THREE.Group();wrap.add(o);wrap.updateMatrixWorld(true);
+  // find the front sight (highest point near the muzzle) and the rear sight (highest point on the back half)
+  const v=new THREE.Vector3(),hx=s.x/2;let f={x:-hx,y:-1e9},r={x:0,y:-1e9};
+  wrap.traverse(n=>{if(!n.isMesh)return;const p=n.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);
+    if(v.x<-hx*.45&&v.y>f.y)f={x:v.x,y:v.y};if(v.x>-hx*.1&&v.x<hx*.75&&v.y>r.y)r={x:v.x,y:v.y}}});
+  return cache[file]={obj:wrap,size:s,sf:f,sr:r};
 }
 export async function equip(file,kind){
   const m=await load(file);if(cur)holder.remove(cur.obj);cur={...m,kind,pose:POSE[kind]||POSE.rifle};holder.add(m.obj);
+  // aim pose: tilt so rear and front sights line up, then put that line through the screen centre
+  {const yf=m.sf.y,zf=m.sf.x,yr=m.sr.y,zr=m.sr.x;const rho=Math.atan((yf-yr)/(zf-zr||-1e-3)),c=Math.cos(rho),sn=Math.sin(rho);
+   const yf2=yf*c-zf*sn,zr2=yr*sn+zr*c;cur.rho=rho;cur.aim=[0,-yf2-.004,(kind==='pistol'?-.42:-.17)-zr2]}
   const s=m.size,hx=s.x/2;
   // muzzle sits at the -X end, a little above centre; ejection on the right side
   const my=kind==='pistol'?s.y*.33:kind==='smg'?s.y*.3:s.y*.22;
@@ -54,7 +61,7 @@ export async function equip(file,kind){
   for(const x of[flash,flashLight,muzzleObj,ejectObj,magObj])m.obj.add(x);
   flash.scale.setScalar(kind==='pistol'?.1:.14);
 }
-export function show(v){if(canvas)canvas.style.display=v?'':'none'}
+export function show(v){if(canvas)canvas.style.display='';if(holder)holder.visible=!!v}
 export function kick(power=1){st.recoil=Math.min(1.4,st.recoil+power);flash.visible=true;flash.material.rotation=Math.random()*6.28;const k=.8+Math.random()*.5;flash.scale.multiplyScalar(k);flashLight.intensity=6;setTimeout(()=>{flash.visible=false;flash.scale.divideScalar(k);flashLight.intensity=0},45)}
 export function reload(ms){st.rel=0;st.relDur=ms;st.relT0=performance.now()}
 export function swap(to,ms){st.swFrom=st.sw;st.swTo=to;st.swT=performance.now();st.swDur=ms}
@@ -64,15 +71,16 @@ export const muzzle=()=>proj(muzzleObj),eject=()=>proj(ejectObj),magPos=()=>proj
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 let last=performance.now();
 export function frame(){
-  if(!ready||!cur||canvas.style.display==='none')return;
+  if(!ready)return;R.autoClear=false;R.clear();renderWorld();if(!cur||!holder.visible){return}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,P=cur.pose;
   st.recoil*=Math.exp(-dt*12);st.aim+=(st.aimTo-st.aim)*Math.min(1,dt*10);
   let e=0;if(st.rel>=0){st.rel=(now-st.relT0)/st.relDur;if(st.rel>=1)st.rel=-1;else{const p=st.rel;e=p<.18?ease(p/.18):p>.8?ease((1-p)/.2):1}}
   let sw=st.swTo;if(st.swDur){const q=Math.min(1,(now-st.swT)/st.swDur);sw=st.swFrom+(st.swTo-st.swFrom)*ease(q);st.sw=sw}
   const a=st.aim,bob=1-a*.8;
-  pivot.position.set(P.p[0]+(P.a[0]-P.p[0])*a+Math.sin(t*1.3)*.004*bob-.05*e,P.p[1]+(P.a[1]-P.p[1])*a+Math.sin(t*2.6)*.003*bob-.07*e-.45*sw,P.p[2]+(P.a[2]-P.p[2])*a+.045*st.recoil);
-  pivot.rotation.set(.11*st.recoil+.25*e-.7*sw+Math.sin(now*.05)*.004*st.recoil,P.yaw*(1-a)+.15*e,-.55*e+Math.sin(t*1.1)*.006*bob);
-  R.render(scene,cam);
+  const A=cur.aim||P.a;
+  pivot.position.set(P.p[0]+(A[0]-P.p[0])*a+Math.sin(t*1.3)*.004*bob-.05*e,P.p[1]+(A[1]-P.p[1])*a+Math.sin(t*2.6)*.003*bob-.07*e-.45*sw,P.p[2]+(A[2]-P.p[2])*a+.045*st.recoil);
+  pivot.rotation.set((cur.rho||0)*a+.11*st.recoil+.25*e-.7*sw+Math.sin(now*.05)*.004*st.recoil,P.yaw*(1-a)+.15*e,-.55*e+Math.sin(t*1.1)*.006*bob);
+  R.clearDepth();R.render(scene,cam);
 }
 export function thumbs(files,w=240,h=96){
   const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(w,h,false);r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
@@ -80,4 +88,57 @@ export function thumbs(files,w=240,h=96){
   const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
   return Promise.all(files.map(async f=>{const m=await load(f);const o=m.obj.clone(true);const k=1.8/Math.max(m.size.x,m.size.y*2.5);o.scale.setScalar(k);o.rotation.y=Math.PI;sc.add(o);
     const c=new THREE.OrthographicCamera(-1,1,h/w,-h/w,-10,10);c.position.z=5;r.render(sc,c);const url=r.domElement.toDataURL();sc.remove(o);return url}));
+}
+
+// ---------- world layer: a 3D ammo crate standing on the floor (dead reckoning with compass + steps) ----------
+let world=null,wcam=null,crate=null,hasOri=false,wzoom=1;const player=new THREE.Vector3();
+const EYE=1.4,STEP=.7;
+const _z=new THREE.Vector3(0,0,1),_e=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+function crateTexture(){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#5d6b3a');g.addColorStop(1,'#3e4826');x.fillStyle=g;x.fillRect(0,0,512,256);
+  for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;x.fillRect(Math.random()*512,Math.random()*256,2+Math.random()*6,1+Math.random()*3)}
+  x.strokeStyle='#2a3118';x.lineWidth=14;x.strokeRect(7,7,498,242);
+  x.fillStyle='#e8d25a';x.font='900 92px Impact,Arial Black,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('AMMO',256,118);
+  x.font='700 34px Arial,sans-serif';x.fillText('2 × MAG',256,196);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function makeCrate(){
+  const grp=new THREE.Group();const side=new THREE.MeshStandardMaterial({map:crateTexture(),roughness:.85,metalness:.15});
+  const top=new THREE.MeshStandardMaterial({color:0x4b5730,roughness:.8,metalness:.15});
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.6,.34,.36),[side,side,top,top,side,side]);grp.add(box);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(.62,.05,.38),new THREE.MeshStandardMaterial({color:0x3a4422,roughness:.7,metalness:.2}));lid.position.y=.19;grp.add(lid);
+  const metal=new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:.35,metalness:.9});
+  for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,8,16,Math.PI),metal);h.position.set(s*.31,.06,0);h.rotation.y=Math.PI/2;grp.add(h)}
+  const halo=new THREE.Mesh(new THREE.RingGeometry(.42,.52,48),new THREE.MeshBasicMaterial({color:0x2ef2c4,transparent:true,opacity:.6,side:THREE.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.position.y=-.168;grp.add(halo);
+  const arrow=new THREE.Mesh(new THREE.ConeGeometry(.09,.18,4),new THREE.MeshBasicMaterial({color:0x2ef2c4}));arrow.rotation.x=Math.PI;arrow.position.y=.55;grp.add(arrow);grp.userData={halo,arrow};
+  return grp;
+}
+function ensureWorld(){
+  if(world)return;world=new THREE.Scene();world.environment=scene.environment;
+  world.add(new THREE.HemisphereLight(0xe8eef5,0x5a4a3a,1.1));const d=new THREE.DirectionalLight(0xffffff,1.8);d.position.set(-1,3,1);world.add(d);
+  wcam=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.05,200);resize();
+}
+export function setOrientation(a,b,g,o){ensureWorld();hasOri=true;const D=Math.PI/180;_e.set(b*D,a*D,-g*D,'YXZ');wcam.quaternion.setFromEuler(_e);wcam.quaternion.multiply(_q1);wcam.quaternion.multiply(_q0.setFromAxisAngle(_z,-o*D))}
+export const hasOrientation=()=>hasOri;
+function fwd(){const v=new THREE.Vector3(0,0,-1).applyQuaternion(wcam.quaternion);v.y=0;if(v.lengthSq()<1e-4)v.set(0,0,-1);return v.normalize()}
+export function step(){if(!wcam||!hasOri)return;player.addScaledVector(fwd(),STEP)}
+export function spawnCrate(minSteps=5,maxSteps=10){
+  ensureWorld();if(crate)world.remove(crate);crate=makeCrate();
+  let dir=fwd(),d=(minSteps+Math.random()*(maxSteps-minSteps))*STEP;
+  if(hasOri){dir.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()<.5?-1:1)*(Math.PI*.35+Math.random()*Math.PI*.55))}else{d=3.2}
+  crate.position.copy(player).addScaledVector(dir,d);crate.position.y=-EYE+.17;crate.rotation.y=Math.random()*Math.PI;world.add(crate);
+}
+export function removeCrate(){if(crate&&world)world.remove(crate);crate=null}
+export function setWorldZoom(z){wzoom=z;resize()}
+export function crateInfo(){
+  if(!crate||!wcam)return null;const to=crate.position.clone().sub(player);to.y=0;const dist=to.length();
+  const v=crate.position.clone();v.project(wcam);const behind=v.z>1;const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight;
+  const on=!behind&&Math.abs(v.x)<1&&Math.abs(v.y)<1;const f=fwd();const side=Math.sign(f.x*to.z-f.z*to.x)||1;
+  return{dist,steps:Math.max(0,Math.round(dist/STEP)),on,x:sx,y:sy,side,behind};
+}
+function renderWorld(){
+  if(!world||!crate)return;wcam.position.copy(player);const t=performance.now()/1000;
+  crate.userData.arrow.position.y=.55+Math.sin(t*3)*.05;crate.userData.arrow.rotation.y=t*2;crate.userData.halo.material.opacity=.35+.3*Math.sin(t*4)**2;
+  R.render(world,wcam);
 }

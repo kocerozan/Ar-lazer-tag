@@ -77,7 +77,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
       <div><label for="name">Adın</label><input id="name" maxlength="14" placeholder="Örn. Ozan" autocomplete="off"></div>
       <div><label>Tişört rengin (her oyuncu farklı renk giymeli)</label><div class="chips" id="chips"></div></div>
     </div>
-    <div><label>Silahın</label><div class="wpns" id="wpns"></div></div>
+    <div style="display:grid;gap:14px"><div><label>Büyük silahın</label><div class="wpns" id="wpnsB"></div></div><div><label>Küçük silahın</label><div class="wpns" id="wpnsS"></div></div></div>
     <div class="full" style="display:grid;gap:12px">
       <div class="row"><button id="bHost">Oda kur</button><button class="sec" id="bSolo">Tek başına dene</button></div>
       <div><label for="code">Oda koduyla katıl</label>
@@ -88,8 +88,10 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
         <li>Biri oda kurar, diğerleri 4 harfli kodla katılır.</li>
         <li>Nişangahı rakibin vücuduna getir. Boşluğa gelen atış sayılmaz.</li>
         <li>AK-47 ve M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
-        <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. Her silah 2 yedek şarjörle başlar.</li>
-        <li>Şarjör bitince mühimmat noktasına yürü ve kamerayı QR koda tut: +2 şarjör. <a href="ammo.html" target="_blank" style="color:#2ef2c4">Mühimmat QR kodunu aç / yazdır</a></li>
+        <li>Bir büyük, bir küçük silah seç. Oyunda AIM'in yanındaki butonla ikisi arasında geçiş yap.</li>
+        <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. AIM'de artı kaybolur, silahın gez ve arpacığıyla nişan alırsın. Her silah 2 yedek şarjörle başlar.</li>
+        <li>Yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
+        <li>İstersen ayrıca bir QR mühimmat noktası da koyabilirsin. <a href="ammo.html" target="_blank" style="color:#2ef2c4">Mühimmat QR kodunu aç / yazdır</a></li>
         <li>Renk tanınmazsa oyun içinde “Rengimi ayarla” ile kendi tişörtünü tarat.</li>
       </ol></div>
     </div>
@@ -151,7 +153,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 #bRel small{font-size:11px;letter-spacing:.06em}
 #spare{font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 4px #000}#spare.none{color:#ff3b5c}
 #aim.on{background:rgba(46,242,196,.32);border-color:#2ef2c4}
-#game.aiming #cross{transform:scale(.6)}
+#game.aiming #cross{display:none}
 #cam{transition:transform .2s ease-out}
 #lowhp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(200,0,20,.75));opacity:0;z-index:4;transition:opacity .4s}
 #game.shake{animation:shake .32s}
@@ -206,10 +208,10 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script type="module">import * as W from './w3d.js?v=2.3.1';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
+<script type="module">import * as W from './w3d.js?v=2.5';window.W3D=W;window.dispatchEvent(new Event('w3d'))</script>
 <script>
 {
-const VERSION='2.3';
+const VERSION='2.5';
 const COLORS=[
   {k:'red',n:'Kırmızı',h:356,c:'#ff3b3b'},{k:'orange',n:'Turuncu',h:24,c:'#ff8a1f'},
   {k:'yellow',n:'Sarı',h:52,c:'#ffd60a'},{k:'green',n:'Yeşil',h:135,c:'#2ecc55'},
@@ -428,20 +430,19 @@ pistol:`<!-- left support hand + sleeve -->
 `};
 
 const WEAPONS={
-  pistol:{n:'Glock',d:'Hasar 30 · Tek atış · 17 mermi',dmg:30,rate:240,auto:false,mag:17,reload:1600,kind:'pistol',fk:'pistol',model:'models/g18.glb',magC:'#1b1d20',mk:'pistol'},
-  deagle:{n:'Desert Eagle',d:'Hasar 45 · Tek atış · 7 mermi',dmg:45,rate:380,auto:false,mag:7,reload:1700,kind:'deagle',fk:'pistol',model:'models/deagle.glb',magC:'#9aa0a6',mk:'pistol'},
-  uzi:{n:'Mini Uzi',d:'Hasar 11 · Otomatik · 32 mermi',dmg:11,rate:65,auto:true,mag:32,reload:1800,kind:'uzi',fk:'smg',model:'models/uzi.glb',magC:'#1b1d20',mk:'pistol'},
-  ak:{n:'AK-47 Kalaşnikof',d:'Hasar 18 · Otomatik · 30 mermi',dmg:18,rate:100,auto:true,mag:30,reload:2500,kind:'ak',fk:'rifle',model:'models/ak47.glb',magC:'#8a3d14',mk:'ak'},
-  m4:{n:'M4A1',d:'Hasar 16 · Otomatik · 30 mermi',dmg:16,rate:85,auto:true,mag:30,reload:2200,kind:'m16',fk:'rifle',model:'models/m4a1.glb',magC:'#202326',mk:'m'},
-  scar:{n:'SCAR-L',d:'Hasar 17 · Otomatik · 30 mermi',dmg:17,rate:95,auto:true,mag:30,reload:2300,kind:'m16',fk:'rifle',model:'models/scar.glb',magC:'#6b5a3e',mk:'m'},
-  laser:{n:'Lazer Blaster',d:'Hasar 25 · Sınırsız enerji',dmg:25,rate:350,auto:false,mag:0,reload:0,kind:'laser',mz:[240,86],ej:null,kick:['3px','14px','.09s'],icon:'-30 -62 310 210'}};
+  pistol:{cls:'small',n:'Glock',d:'Hasar 30 · Tek atış · 17 mermi',dmg:30,rate:240,auto:false,mag:17,reload:1600,kind:'pistol',fk:'pistol',model:'models/g18.glb',magC:'#1b1d20',mk:'pistol'},
+  deagle:{cls:'small',n:'Desert Eagle',d:'Hasar 45 · Tek atış · 7 mermi',dmg:45,rate:380,auto:false,mag:7,reload:1700,kind:'deagle',fk:'pistol',model:'models/deagle.glb',magC:'#9aa0a6',mk:'pistol'},
+  uzi:{cls:'big',n:'Mini Uzi',d:'Hasar 11 · Otomatik · 32 mermi',dmg:11,rate:65,auto:true,mag:32,reload:1800,kind:'uzi',fk:'smg',model:'models/uzi.glb',magC:'#1b1d20',mk:'pistol'},
+  ak:{cls:'big',n:'AK-47 Kalaşnikof',d:'Hasar 18 · Otomatik · 30 mermi',dmg:18,rate:100,auto:true,mag:30,reload:2500,kind:'ak',fk:'rifle',model:'models/ak47.glb',magC:'#8a3d14',mk:'ak'},
+  m4:{cls:'big',n:'M4A1',d:'Hasar 16 · Otomatik · 30 mermi',dmg:16,rate:85,auto:true,mag:30,reload:2200,kind:'m16',fk:'rifle',model:'models/m4a1.glb',magC:'#202326',mk:'m'},
+  scar:{cls:'big',n:'SCAR-L',d:'Hasar 17 · Otomatik · 30 mermi',dmg:17,rate:95,auto:true,mag:30,reload:2300,kind:'m16',fk:'rifle',model:'models/scar.glb',magC:'#6b5a3e',mk:'m'},};
 const THUMB={};const START_MAGS=2,MAX_MAGS=6;
 
 const DAMAGE_KILL=40,RESPAWN=5000,PREFIX='arlazertag-v1-';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const me={id:'me',name:'',color:'red',hue:356,weapon:'pistol'};
+const me={id:'me',name:'',color:'red',hue:356,weapon:'ak',primary:'ak',secondary:'pistol'};
 let players={},isHost=false,solo=false,peer=null,conns=[],hostConn=null,room='',shotAt={};
 let model=null,dets=[],lastShot=0,calib=false,soloScore=0,trigger=false,ammo=0,reloading=false,lastDry=0;
 const video=$('#cam'),ov=$('#ov'),ctx=ov.getContext('2d'),fxc=$('#fx'),fx=fxc.getContext('2d');
@@ -449,21 +450,28 @@ const gc=document.createElement('canvas'),gx=gc.getContext('2d',{willReadFrequen
 $('#ver').textContent='Sürüm '+VERSION;
 
 // ---------- lobby ----------
-try{const s=JSON.parse(localStorage.getItem('arlt')||'{}');if(s.name)$('#name').value=s.name;if(CMAP[s.color])me.color=s.color;if(WEAPONS[s.weapon])me.weapon=s.weapon}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('arlt')||'{}');if(s.name)$('#name').value=s.name;if(CMAP[s.color])me.color=s.color;if(WEAPONS[s.primary]&&WEAPONS[s.primary].cls==='big')me.primary=s.primary;if(WEAPONS[s.secondary]&&WEAPONS[s.secondary].cls==='small')me.secondary=s.secondary;me.weapon=me.primary}catch(e){}
 me.hue=CMAP[me.color].h;
 function drawChips(){$('#chips').innerHTML=COLORS.map(c=>`<button class="chip ${c.k===me.color?'sel':''}" data-k="${c.k}"><i style="background:${c.c}"></i>${c.n}</button>`).join('')}
-function drawWpns(){$('#wpns').innerHTML=Object.entries(WEAPONS).map(([k,w])=>`<button class="wpn ${k===me.weapon?'sel':''}" data-k="${k}">${w.model?`<span class="th">${THUMB[k]?`<img src="${THUMB[k]}" alt="">`:''}</span>`:`<svg viewBox="${w.icon}">${ICON[k].replace(/<g class="fl"[\s\S]*?<\/g>/,'')}</svg>`}<span><b>${w.n}</b><small>${w.d}</small></span></button>`).join('')}
+function drawWpns(){
+  const card=([k,w],sel)=>`<button class="wpn ${k===sel?'sel':''}" data-k="${k}"><span class="th">${THUMB[k]?`<img src="${THUMB[k]}" alt="">`:''}</span><span><b>${w.n}</b><small>${w.d}</small></span></button>`;
+  const E=Object.entries(WEAPONS);
+  $('#wpnsB').innerHTML=E.filter(([,w])=>w.cls==='big').map(e=>card(e,me.primary)).join('');
+  $('#wpnsS').innerHTML=E.filter(([,w])=>w.cls==='small').map(e=>card(e,me.secondary)).join('');
+}
 function makeThumbs(){const ks=Object.keys(WEAPONS).filter(k=>WEAPONS[k].model);window.W3D.thumbs(ks.map(k=>WEAPONS[k].model)).then(u=>{ks.forEach((k,i)=>THUMB[k]=u[i]);drawWpns()}).catch(e=>console.warn(e))}
 if(window.W3D)makeThumbs();else addEventListener('w3d',makeThumbs,{once:true});
 drawChips();drawWpns();
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;me.color=b.dataset.k;me.hue=CMAP[me.color].h;drawChips()});
-$('#wpns').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(!b)return;me.weapon=b.dataset.k;drawWpns()});
+$('#wpnsB').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(!b)return;me.primary=me.weapon=b.dataset.k;drawWpns()});
+$('#wpnsS').addEventListener('click',e=>{const b=e.target.closest('.wpn');if(!b)return;me.secondary=b.dataset.k;drawWpns()});
 const status=t=>$('#status').textContent=t;
 
 async function start(mode){
+  askSensors();
   me.name=$('#name').value.trim().slice(0,14);
   if(!me.name){status('Önce adını yaz.');return}
-  try{localStorage.setItem('arlt',JSON.stringify({name:me.name,color:me.color,weapon:me.weapon}))}catch(e){}
+  try{localStorage.setItem('arlt',JSON.stringify({name:me.name,color:me.color,primary:me.primary,secondary:me.secondary}))}catch(e){}
   if(mode==='join'){room=$('#code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(room)){status('Oda kodu 4 harf olmalı.');return}}
   initAudio();
   status('Kamera açılıyor…');
@@ -471,6 +479,7 @@ async function start(mode){
   $('#lobby').classList.remove('on');$('#game').classList.add('on');
   try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+  me.weapon=me.primary;
   with3D(W=>W.init($('#w3d')));
   equip(me.weapon);
   loadModel();
@@ -504,7 +513,7 @@ function renderAmmo(){
 let zoom=1,swapping=false;const ammoBy={},magsBy={};
 function swapWeapon(e){
   if(e)e.preventDefault();if(swapping||reloading)return;
-  const keys=Object.keys(WEAPONS),next=keys[(keys.indexOf(me.weapon)+1)%keys.length];
+  const next=me.weapon===me.primary?me.secondary:me.primary;
   swapping=true;trigger=false;ammoBy[me.weapon]=ammo;
   const gk=$('#gk'),was=WEAPONS[me.weapon];
   if(was.model)with3D(W=>W.swap(1,220));else{gk.classList.remove('inn','rel');gk.classList.add('out')}
@@ -519,7 +528,7 @@ function swapWeapon(e){
 }
 function toggleAim(e){
   e.preventDefault();zoom=zoom>1?1:1.8;video.style.transform=zoom>1?`scale(${zoom})`:'';
-  $('#aim').classList.toggle('on',zoom>1);$('#gun').classList.toggle('aim',zoom>1);with3D(W=>W.setAim(zoom>1));$('#game').classList.toggle('aiming',zoom>1);
+  $('#aim').classList.toggle('on',zoom>1);$('#gun').classList.toggle('aim',zoom>1);with3D(W=>{W.setAim(zoom>1);W.setWorldZoom&&W.setWorldZoom(zoom)});$('#game').classList.toggle('aiming',zoom>1);
   if(audio)nz(audio.currentTime,.04,'bandpass',1400,0,4,.25,.002,false);
 }
 async function startCam(){
@@ -601,7 +610,7 @@ function hostHandle(from,m,conn){
     players[from]=mkPlayer(from,m);feed(`${players[from].name} katıldı`);broadcastState();
   }else if(m.t==='hue'&&players[from]){players[from].hue=clampHue(m.hue);broadcastState()}
   else if(m.t==='shot'){
-    const s=players[from],t=players[m.target],w=WEAPONS[m.w]||WEAPONS.laser,now=Date.now();
+    const s=players[from],t=players[m.target],w=WEAPONS[m.w]||WEAPONS.pistol,now=Date.now();
     if(!s||!t||s===t||!s.alive||!t.alive)return;
     if(now-(shotAt[from]||0)<w.rate*.6)return;shotAt[from]=now;
     t.hp=Math.max(0,t.hp-w.dmg);s.score+=10;let k=false;
@@ -665,7 +674,7 @@ function tone(t,dur,f0,f1,gain,type='sine'){
 }
 function gunshot(kind){
   if(!audio)return;const t=audio.currentTime,j=.9+Math.random()*.2;
-  const P={ak:{c:1.4,lp:6000,lpe:200,bd:.36,th:118,tg:1.3,tl:.2,tail:.7},m16:{c:1.5,lp:8200,lpe:300,bd:.28,th:150,tg:1.05,tl:.15,tail:.5},pistol:{c:1.1,lp:8000,lpe:420,bd:.22,th:210,tg:.8,tl:.11,tail:.38}}[kind]||{};
+  const P0={ak:{c:1.4,lp:6000,lpe:200,bd:.36,th:118,tg:1.3,tl:.2,tail:.7},m16:{c:1.5,lp:8200,lpe:300,bd:.28,th:150,tg:1.05,tl:.15,tail:.5},pistol:{c:1.1,lp:8000,lpe:420,bd:.22,th:210,tg:.8,tl:.11,tail:.38},deagle:{c:1.5,lp:6500,lpe:280,bd:.32,th:140,tg:1.2,tl:.16,tail:.6},uzi:{c:1,lp:8800,lpe:480,bd:.16,th:230,tg:.7,tl:.08,tail:.3}};const P=P0[kind]||P0.m16;
   nz(t,.014,'highpass',3000,0,.7,P.c,.0006,false);                    // supersonic crack
   nz(t,P.bd,'lowpass',P.lp*j,P.lpe,.8,1.3,.0015,true);                // muzzle blast
   tone(t,P.tl,P.th,36,P.tg);                                          // chest thump
@@ -817,7 +826,7 @@ function drawFx(){
   }
   fx.restore();
 }
-function loop(){requestAnimationFrame(loop);fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx()}
+function loop(){requestAnimationFrame(loop);fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx();crateTick()}
 
 // ---------- fire / reload ----------
 function noMags(){toast('Şarjör kalmadı! Mühimmat noktasına git',1800,'#ffd166')}
@@ -830,6 +839,44 @@ function reload(){
   setTimeout(()=>{const[x,y]=w.model&&window.W3D?window.W3D.magPos():svgPt(300,250);mags.push({x,y,vx:-60+Math.random()*40,vy:120,r:0,vr:(Math.random()-.5)*4,t:performance.now(),c:w.magC,k:w.mk})},w.reload*.2);
   setTimeout(()=>{ammo=w.mag;reloading=false;renderAmmo();gk.classList.remove('rel')},w.reload);
 }
+// ---------- sensors: compass/gyro for the 3D world, accelerometer for steps ----------
+let gEst=9.8,lastStep=0,stepUp=false;
+function askSensors(){
+  try{
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')listenOri()}).catch(()=>{});else listenOri();
+    if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')listenMotion()}).catch(()=>{});else listenMotion();
+  }catch(e){}
+}
+function listenOri(){addEventListener('deviceorientation',e=>{if(e.alpha==null||!window.W3D)return;const o=(screen.orientation&&screen.orientation.angle)||window.orientation||0;window.W3D.setOrientation(e.alpha,e.beta,e.gamma,o)})}
+function listenMotion(){addEventListener('devicemotion',e=>{
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);gEst=gEst*.92+m*.08;const d=m-gEst,now=performance.now();
+  if(!stepUp&&d>1.4&&now-lastStep>320){stepUp=true;lastStep=now;if(window.W3D)window.W3D.step()}else if(d<.4)stepUp=false})}
+// ---------- ammo crate on the floor ----------
+let crateDue=performance.now()+6000;
+const loadout=()=>[me.primary,me.secondary];
+function needMags(){return loadout().some(k=>(magsBy[k]??START_MAGS)<MAX_MAGS)}
+function crateTick(){
+  const W3=window.W3D;if(!W3||!W3.crateInfo)return;const info=W3.crateInfo(),now=performance.now();
+  if(!info){if(now>crateDue&&needMags()){W3.spawnCrate(5,10);feed('Yakında bir mühimmat kutusu var: oku takip et')}return}
+  if(info.on&&info.dist<1.6)pickCrate();
+  else drawCrateHint(info);
+}
+function pickCrate(){
+  const W3=window.W3D;W3.removeCrate();crateDue=performance.now()+20000;let got=0;
+  for(const k of loadout()){const b=magsBy[k]??START_MAGS;magsBy[k]=Math.min(MAX_MAGS,b+2);got+=magsBy[k]-b}
+  renderAmmo();toast(got?'+2 ŞARJÖR':'Şarjörlerin dolu',1500,'#2ef2c4');vib([30,40,30]);
+  if(audio){const t=audio.currentTime;tone(t,.08,880,0,.2,'triangle');tone(t+.09,.12,1320,0,.2,'triangle');nz(t+.05,.06,'bandpass',1100,0,4,.4,.002,false)}
+}
+function drawCrateHint(i){
+  fx.save();fx.font='800 15px system-ui,sans-serif';fx.textAlign='center';const label=`ŞARJÖR · ${i.steps} adım`;
+  if(i.on){fx.fillStyle='rgba(0,0,0,.55)';const tw=fx.measureText(label).width+18;fx.fillRect(i.x-tw/2,i.y-70,tw,26);fx.fillStyle='#2ef2c4';fx.fillText(label,i.x,i.y-52)}
+  else{const x=i.side<0?60:W-130,y=H*.42;fx.fillStyle='rgba(0,0,0,.55)';fx.beginPath();fx.arc(x,y,30,0,Math.PI*2);fx.fill();
+    fx.fillStyle='#2ef2c4';fx.beginPath();const d=i.side<0?-1:1;fx.moveTo(x+d*16,y);fx.lineTo(x-d*8,y-13);fx.lineTo(x-d*8,y+13);fx.closePath();fx.fill();
+    fx.fillStyle='#fff';fx.fillText(label,x,y+50)}
+  fx.restore();
+}
+function tapCrate(px,py){const W3=window.W3D;if(!W3||!W3.crateInfo)return false;const i=W3.crateInfo();if(!i||!i.on)return false;
+  if(Math.hypot(px-i.x,py-i.y)<80&&(i.dist<4||!W3.hasOrientation())){pickCrate();return true}return false}
 // ---------- ammo point: a printed QR code somewhere the player must walk to ----------
 let lastScan=0,lastPickup=0;const qrc=document.createElement('canvas'),qrx=qrc.getContext('2d',{willReadFrequently:true});
 let bd=null;try{if('BarcodeDetector' in window)bd=new BarcodeDetector({formats:['qr_code']})}catch(e){}
@@ -842,7 +889,7 @@ async function scanQR(){
     else if(window.jsQR){const d=qrx.getImageData(0,0,w,w);const r=jsQR(d.data,w,w,{inversionAttempts:'dontInvert'});txt=r&&r.data}
     if(txt==='ARLT-AMMO'){
       lastPickup=performance.now();let got=0;
-      for(const k in WEAPONS){if(!WEAPONS[k].mag)continue;const b=magsBy[k]??START_MAGS;magsBy[k]=Math.min(MAX_MAGS,b+2);got+=magsBy[k]-b}
+      for(const k of loadout()){const b=magsBy[k]??START_MAGS;magsBy[k]=Math.min(MAX_MAGS,b+2);got+=magsBy[k]-b}
       renderAmmo();toast(got?'+2 ŞARJÖR':'Şarjörlerin dolu',1500,'#2ef2c4');vib([30,40,30]);
       if(audio){const t=audio.currentTime;tone(t,.08,880,0,.2,'triangle');tone(t+.09,.12,1320,0,.2,'triangle');nz(t+.05,.06,'bandpass',1100,0,4,.4,.002,false)}
     }
@@ -855,7 +902,7 @@ function fire(){
   const p=players[me.id];if(!solo&&p&&!p.alive)return;
   if(w.mag&&ammo<=0){if(now-lastDry>350){dryClick();lastDry=now}trigger=false;if(magsBy[me.weapon]>0)reload();else noMags();return}
   lastShot=now;if(w.mag){ammo--;renderAmmo()}
-  if(w.kind==='laser')zap();else gunshot(w.kind);
+  try{if(w.kind==='laser')zap();else gunshot(w.kind)}catch(e){console.warn(e)}
   const[cx,cy]=s2v(W/2,H/2);
   const inBox=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s);
   const hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
@@ -877,6 +924,7 @@ function down(e){
   if(calib){const h=dominantHue();calib=false;$('#calib').classList.remove('on');
     if(h==null){toast('Renk okunamadı, tekrar dene',1500,'#ffd166');return}
     me.hue=h;send({t:'hue',hue:h});toast('Rengin kaydedildi',1200,'#2ef2c4');return}
+  if(e.currentTarget&&e.currentTarget.id==='ov'&&tapCrate(e.clientX,e.clientY))return;
   trigger=true;fire();
 }
 const up=()=>{trigger=false};
