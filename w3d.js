@@ -6,7 +6,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const POSE={ // pivot position, aim position, yaw toward centre
   rifle:{p:[.2,-.2,-.5],a:[.0,-.13,-.42],yaw:.05},
   smg:{p:[.17,-.17,-.42],a:[.0,-.11,-.36],yaw:.06},
-  pistol:{p:[.11,-.115,-.36],a:[.0,-.085,-.33],yaw:.07}};
+  pistol:{p:[.12,-.125,-.42],a:[.0,-.085,-.33],yaw:.07}};
 const cache={};let R,scene,cam,pivot,holder,cur=null,flash,flashLight,muzzleObj,ejectObj,magObj,canvas,ready=false;
 const st={recoil:0,rel:-1,relDur:1,relT0:0,sw:0,swT:0,swFrom:0,swTo:0,aim:0,aimTo:0};
 const loader=new GLTFLoader();
