@@ -116,8 +116,8 @@ function makeCrate(){
   return grp;
 }
 function ensureWorld(){
-  if(world||!scene)return;world=new THREE.Scene();world.environment=scene.environment;
-  world.add(new THREE.HemisphereLight(0xe8eef5,0x5a4a3a,1.1));const d=new THREE.DirectionalLight(0xffffff,1.8);d.position.set(-1,3,1);world.add(d);
+  if(world||!scene)return;world=new THREE.Scene();
+  world.add(new THREE.HemisphereLight(0xdfe6ee,0x3a3026,1.2));const d=new THREE.DirectionalLight(0xfff4e6,1.6);d.position.set(-1,3,1);world.add(d);
   wcam=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.05,200);resize();
 }
 export function setOrientation(a,b,g,o){ensureWorld();if(!wcam)return;hasOri=true;const D=Math.PI/180;_e.set(b*D,a*D,-g*D,'YXZ');wcam.quaternion.setFromEuler(_e);wcam.quaternion.multiply(_q1);wcam.quaternion.multiply(_q0.setFromAxisAngle(_z,-o*D))}
@@ -156,8 +156,8 @@ const emit=(type,detail={})=>window.dispatchEvent(new CustomEvent('zombie',{deta
 const ray=new THREE.Raycaster();
 function zMat(c,r=.9,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,emissive:e?c:0,emissiveIntensity:e})}
 function makeZombie(){
-  const g=new THREE.Group(),skinC=new THREE.Color().setHSL(.25+Math.random()*.08,.25+Math.random()*.15,.38+Math.random()*.08);
-  const skin=zMat(skinC),shirt=zMat(new THREE.Color().setHSL(Math.random(),.15,.22+Math.random()*.15)),pants=zMat(new THREE.Color().setHSL(.6,.15,.15+Math.random()*.1)),blood=zMat(0x5a0a0a,.6);
+  const g=new THREE.Group(),skinC=new THREE.Color().setHSL(.22+Math.random()*.08,.22+Math.random()*.12,.2+Math.random()*.06);
+  const skin=zMat(skinC),shirt=zMat(new THREE.Color().setHSL(Math.random(),.18,.1+Math.random()*.08)),pants=zMat(new THREE.Color().setHSL(.6,.15,.06+Math.random()*.05)),blood=zMat(0x3a0505,.6);
   const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
   const legs=[],arms=[];
   for(const s of[-1,1]){const L=new THREE.Group();L.position.set(s*.11,.86,0);const m=box(.15,.82,.17,pants);m.position.y=-.41;L.add(m);const f=box(.16,.08,.26,zMat(0x2a2622));f.position.set(0,-.82,.05);L.add(f);g.add(L);legs.push(L)}

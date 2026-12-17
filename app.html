@@ -215,7 +215,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="w3d.bundle.js?v=2.9"></script>
+<script src="w3d.bundle.js?v=2.9.1"></script>
 <script>
 {
 const VERSION='2.9';
@@ -496,7 +496,7 @@ async function start(mode){
   me.weapon=me.primary;
   with3D(W=>W.init($('#w3d')));
   equip(me.weapon);
-  if(mode!=='solo')loadModel();
+  if(mode!=='solo')loadModel();else{const L=$('#load');if(L)L.remove()}
   if(mode==='solo'){solo=true;zombie=true;players={};renderBoard();with3D(W=>W.startZombies());feed('Zombiler geliyor! Etrafına bak, kırmızı oklar yaklaşanları gösterir')}
   else if(mode==='host')hostRoom();
   else feed(`${room} odasına bağlandın`);
