@@ -145,7 +145,85 @@ export function crateInfo(){
   const below=!behind&&Math.abs(v.x)<1&&v.y<-1;return{dist,steps:Math.max(0,Math.round(dist/STEP)),on,x:sx,y:sy,side,behind,below};
 }
 function renderWorld(){
-  if(!world||!crate)return;wcam.position.copy(player);const t=performance.now()/1000;
-  crate.userData.arrow.position.y=.55+Math.sin(t*3)*.05;crate.userData.arrow.rotation.y=t*2;crate.userData.halo.material.opacity=.35+.3*Math.sin(t*4)**2;
+  if(!world||(!crate&&!Z.on&&!Z.list.length))return;wcam.position.copy(player);const t=performance.now()/1000;updateZombies();
+  if(crate){crate.userData.arrow.position.y=.55+Math.sin(t*3)*.05;crate.userData.arrow.rotation.y=t*2;crate.userData.halo.material.opacity=.35+.3*Math.sin(t*4)**2}
   R.render(world,wcam);
+}
+
+// ---------- zombie mode ----------
+const Z={on:false,list:[],wave:0,toSpawn:0,nextSpawn:0,kills:0,breakUntil:0,last:0,nid:1};
+const emit=(type,detail={})=>window.dispatchEvent(new CustomEvent('zombie',{detail:{type,...detail}}));
+const ray=new THREE.Raycaster();
+function zMat(c,r=.9,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,emissive:e?c:0,emissiveIntensity:e})}
+function makeZombie(){
+  const g=new THREE.Group(),skinC=new THREE.Color().setHSL(.25+Math.random()*.08,.25+Math.random()*.15,.38+Math.random()*.08);
+  const skin=zMat(skinC),shirt=zMat(new THREE.Color().setHSL(Math.random(),.15,.22+Math.random()*.15)),pants=zMat(new THREE.Color().setHSL(.6,.15,.15+Math.random()*.1)),blood=zMat(0x5a0a0a,.6);
+  const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  const legs=[],arms=[];
+  for(const s of[-1,1]){const L=new THREE.Group();L.position.set(s*.11,.86,0);const m=box(.15,.82,.17,pants);m.position.y=-.41;L.add(m);const f=box(.16,.08,.26,zMat(0x2a2622));f.position.set(0,-.82,.05);L.add(f);g.add(L);legs.push(L)}
+  const body=new THREE.Group();body.position.y=.86;g.add(body);
+  const torso=box(.44,.62,.25,shirt);torso.position.y=.33;body.add(torso);
+  const stain=box(.2,.22,.02,blood);stain.position.set(.08,.3,.13);body.add(stain);
+  const headG=new THREE.Group();headG.position.y=.76;body.add(headG);
+  const head=box(.24,.27,.25,skin);head.position.y=.06;head.userData.head=true;headG.add(head);
+  const jaw=box(.2,.07,.2,skin);jaw.position.set(0,-.1,.02);jaw.rotation.x=.25;headG.add(jaw);
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.026,8,8),zMat(0xff2a1a,.3,2.2));e.position.set(s*.06,.09,.126);e.userData.head=true;headG.add(e)}
+  for(const s of[-1,1]){const A=new THREE.Group();A.position.set(s*.29,.58,0);const m=box(.11,.62,.12,skin);m.position.y=-.31;A.add(m);const sl=box(.13,.22,.14,shirt);sl.position.y=-.08;A.add(sl);A.rotation.x=-1.35+Math.random()*.2;body.add(A);arms.push(A)}
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(.38,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;g.add(sh);
+  const sc=.9+Math.random()*.22;g.scale.setScalar(sc);
+  g.userData={legs,arms,body,headG,shadow:sh};return g;
+}
+function spawnZombie(){
+  ensureWorld();const z=makeZombie();let dir;
+  if(hasOri){const r=Math.random()*Math.PI*2;dir=new THREE.Vector3(Math.sin(r),0,-Math.cos(r))}else{dir=fwd().applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*1.1)}
+  const d=8+Math.random()*6;z.position.copy(player).addScaledVector(dir,d);z.position.y=-EYE;
+  const sp=(.45+Math.random()*.35)*(1+Z.wave*.08);
+  const o={id:Z.nid++,g:z,hp:100,speed:Math.min(sp,1.6),phase:Math.random()*6,state:'walk',t0:0,flinch:0,atk:0,groan:performance.now()+1000+Math.random()*4000};
+  z.traverse(n=>{n.userData.zid=o.id});world.add(z);Z.list.push(o);
+}
+function startWave(){Z.wave++;Z.toSpawn=3+Z.wave*2;Z.nextSpawn=performance.now()+800;emit('wave',{wave:Z.wave})}
+export function startZombies(){ensureWorld();Z.on=true;Z.wave=0;Z.kills=0;for(const o of Z.list)world.remove(o.g);Z.list=[];startWave()}
+export function stopZombies(){Z.on=false;if(world)for(const o of Z.list)world.remove(o.g);Z.list=[]}
+export function zombieStats(){return{wave:Z.wave,kills:Z.kills,alive:Z.list.filter(o=>o.state!=='dead').length+Z.toSpawn}}
+function updateZombies(){
+  const now=performance.now(),dt=Math.min(.05,(now-(Z.last||now))/1000);Z.last=now;if(!Z.on&&!Z.list.length)return;
+  if(Z.on){
+    if(Z.toSpawn>0&&now>Z.nextSpawn){spawnZombie();Z.toSpawn--;Z.nextSpawn=now+Math.max(700,2200-Z.wave*150)}
+    if(!Z.toSpawn&&!Z.list.some(o=>o.state!=='dead')&&!Z.breakUntil){Z.breakUntil=now+4000;emit('cleared',{wave:Z.wave})}
+    if(Z.breakUntil&&now>Z.breakUntil){Z.breakUntil=0;startWave()}
+  }
+  for(let i=Z.list.length-1;i>=0;i--){
+    const o=Z.list[i],g=o.g,u=g.userData,t=now/1000;
+    if(o.state==='dead'){const k=Math.min(1,(now-o.t0)/550);u.body.rotation.x=-k*1.45;u.body.position.z=-k*.25;g.position.y=-EYE-Math.max(0,(now-o.t0-2200)/1000)*.6;
+      if(now-o.t0>3500){world.remove(g);Z.list.splice(i,1)}continue}
+    const to=player.clone().sub(g.position);to.y=0;const dist=to.length();
+    g.rotation.y=Math.atan2(to.x,to.z);
+    o.flinch=Math.max(0,o.flinch-dt*4);
+    if(dist>1.05){o.state='walk';g.position.addScaledVector(to.normalize(),o.speed*dt*(1-o.flinch*.8));o.phase+=dt*o.speed*5.5;
+      const s=Math.sin(o.phase);u.legs[0].rotation.x=s*.55;u.legs[1].rotation.x=-s*.55;u.arms[0].rotation.x=-1.35+s*.18;u.arms[1].rotation.x=-1.35-s*.18;
+      u.body.position.y=.86+Math.abs(Math.cos(o.phase))*.04;u.body.rotation.z=Math.sin(o.phase*.5)*.07}
+    else{o.state='attack';u.legs[0].rotation.x=u.legs[1].rotation.x=0;const a=Math.max(0,Math.sin((now-o.atk)/1100*Math.PI*2));u.arms[0].rotation.x=u.arms[1].rotation.x=-1.6+a*.9;
+      if(now-o.atk>1100){o.atk=now;emit('attack',{dmg:10+Z.wave*2})}}
+    u.body.rotation.x=.18-o.flinch*.6;u.headG.rotation.z=Math.sin(t*1.7+o.id)*.25;u.headG.rotation.x=Math.sin(t*1.1+o.id)*.15;
+    if(now>o.groan&&dist<9){o.groan=now+3500+Math.random()*5000;emit('groan',{dist})}
+  }
+}
+// shoot along the centre of the screen
+export function zombieShoot(dmg){
+  if(!Z.list.length||!wcam)return null;wcam.position.copy(player);wcam.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2(0,0),wcam);
+  const alive=Z.list.filter(o=>o.state!=='dead');const hits=ray.intersectObjects(alive.map(o=>o.g),true).filter(h=>!(h.object.geometry&&h.object.geometry.type==='CircleGeometry'));if(!hits.length)return null;
+  const h=hits[0],o=alive.find(z=>z.id===h.object.userData.zid);if(!o)return null;
+  const head=!!h.object.userData.head,d=dmg*(head?2:1);o.hp-=d;o.flinch=1;
+  const blood=new THREE.Sprite(new THREE.SpriteMaterial({color:0x8a0000,transparent:true,opacity:.9,depthWrite:false}));blood.position.copy(h.point);blood.scale.setScalar(.12);world.add(blood);
+  const t0=performance.now();(function fade(){const k=(performance.now()-t0)/400;if(k>=1){world.remove(blood);return}blood.scale.setScalar(.12+k*.25);blood.material.opacity=.9*(1-k);requestAnimationFrame(fade)})();
+  let kill=false;if(o.hp<=0){o.state='dead';o.t0=performance.now();Z.kills++;kill=true}
+  return{hit:true,head,kill,dmg:d};
+}
+// where are the zombies that are close but off-screen
+export function zombieMarkers(){
+  if(!wcam)return[];const f=fwd(),out=[];
+  for(const o of Z.list){if(o.state==='dead')continue;const to=o.g.position.clone().sub(player);to.y=0;const dist=to.length();
+    const v=o.g.position.clone();v.y+=1.2;v.project(wcam);const on=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;
+    out.push({dist,on,side:Math.sign(f.x*to.z-f.z*to.x)||1})}
+  return out;
 }

@@ -78,7 +78,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
     </div>
     <div style="display:grid;gap:14px"><div><label>Büyük silahın</label><div class="wpns" id="wpnsB"></div></div><div><label>Küçük silahın</label><div class="wpns" id="wpnsS"></div></div></div>
     <div class="full" style="display:grid;gap:12px">
-      <div class="row"><button id="bHost">Oda kur</button><button class="sec" id="bSolo">Tek başına dene</button></div>
+      <div class="row"><button id="bHost">Oda kur</button><button class="sec" id="bSolo">Zombi modu (tek kişi)</button></div>
       <div><label for="code">Oda koduyla katıl</label>
         <div class="row"><input id="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button id="bJoin" style="flex:0 0 110px">Katıl</button></div></div>
       <div id="status" role="status"></div>
@@ -87,6 +87,7 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
         <li>Biri oda kurar, diğerleri 4 harfli kodla katılır.</li>
         <li>Nişangahı rakibin vücuduna getir. Boşluğa gelen atış sayılmaz.</li>
         <li>AK-47 ve M16'da ateş tuşunu basılı tut. Mermi bitince şarjör kendiliğinden değişir.</li>
+        <li>Tek başına oynamak için Zombi modu: zombiler etrafında yerde belirip sana yürür. Etrafına dön, kırmızı oklar yaklaşanları gösterir. Kafadan vuruş çift hasar.</li>
         <li>Bir büyük, bir küçük silah seç. Oyunda AIM'in yanındaki butonla ikisi arasında geçiş yap.</li>
         <li>Solda AIM ve ŞARJÖR, sağda ATEŞ var. AIM'de artı kaybolur, silahın gez ve arpacığıyla nişan alırsın. Şarjör sınırsız, sadece değiştirmen gerekir.</li>
         <li style="display:none">Oyun başında telefonu yavaşça kendi etrafında çevirerek etrafını tara. Sonra yerde yeşil halkalı bir mühimmat kutusu belirir. Ekrandaki oku takip edip kutuya yürü: +2 şarjör. Telefon hareket ve pusula izni ister, izin ver.</li>
@@ -208,16 +209,16 @@ input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1p
   <div id="scan"><div class="box"><b>Etrafını tara</b><p id="scanTxt">Telefonu yatay tut ve yavaşça kendi etrafında dön. Mühimmat kutusu taradığın yerlerden birine konacak.</p>
     <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="scanArc" cx="60" cy="60" r="52" stroke="#2ef2c4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="0 327" transform="rotate(-90 60 60)"/></svg><span id="scanPct">0%</span></div>
     <button class="sec" id="scanSkip">Atla</button></div></div>
-  <div id="dead"><div>VURULDUN<small id="deadTxt"></small></div></div>
+  <div id="dead"><div><span id="deadH">VURULDUN</span><small id="deadTxt"></small><button id="again" style="display:none;margin-top:16px">Tekrar oyna</button></div></div>
   <div id="rotate"><div><svg viewBox="0 0 90 90" fill="none" stroke="#2ef2c4" stroke-width="4"><rect x="27" y="8" width="36" height="74" rx="8"/><circle cx="45" cy="72" r="3" fill="#2ef2c4"/></svg><div style="font-size:22px;font-weight:800">Telefonu yatay çevir</div><p style="color:#8a97a8;margin:8px 0 0">Oyun yatay ekranda oynanır</p></div></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="w3d.bundle.js?v=2.6"></script>
+<script src="w3d.bundle.js?v=2.9"></script>
 <script>
 {
-const VERSION='2.8';
+const VERSION='2.9';
 addEventListener('error',e=>{try{feed('Hata: '+String(e.message||e).slice(0,80))}catch(_){}});
 addEventListener('unhandledrejection',e=>{try{feed('Hata: '+String(e.reason&&e.reason.message||e.reason).slice(0,80))}catch(_){}});
 const COLORS=[
@@ -495,8 +496,8 @@ async function start(mode){
   me.weapon=me.primary;
   with3D(W=>W.init($('#w3d')));
   equip(me.weapon);
-  loadModel();
-  if(mode==='solo'){solo=true;players={};renderBoard();feed('Antrenman modu: renkleri test et')}
+  if(mode!=='solo')loadModel();
+  if(mode==='solo'){solo=true;zombie=true;players={};renderBoard();with3D(W=>W.startZombies());feed('Zombiler geliyor! Etrafına bak, kırmızı oklar yaklaşanları gösterir')}
   else if(mode==='host')hostRoom();
   else feed(`${room} odasına bağlandın`);
   renderMe();
@@ -675,8 +676,9 @@ function onMsg(m){
 // ---------- UI ----------
 function renderMe(){
   const p=players[me.id];const c=CMAP[me.color];
-  const hp=solo?100:(p?p.hp:100),score=solo?soloScore:(p?p.score:0);
-  $('#meTxt').innerHTML=`<b style="color:${c.c}">${esc(me.name)}</b> · ${score} puan${room&&!solo?` · Oda <b>${esc(room)}</b>`:''}`;
+  const hp=zombie?Math.max(0,zhp):solo?100:(p?p.hp:100),score=solo?soloScore:(p?p.score:0);
+  const zs=zombie&&window.W3D?window.W3D.zombieStats():null;
+  $('#meTxt').innerHTML=`<b style="color:${c.c}">${esc(me.name)}</b> · ${score} puan${zs?` · Dalga <b>${zs.wave}</b> · Kalan <b>${zs.alive}</b> · Öldürülen <b>${zs.kills}</b>`:''}${room&&!solo?` · Oda <b>${esc(room)}</b>`:''}`;
   $('#hpF').style.height=hp+'%';$('#hpN').textContent=hp;$('#hpv').classList.toggle('low',hp<=30);$('#lowhp').style.opacity=hp<=50?String((50-hp)/50*.9+.1):'0';
   if(p&&p.alive)$('#dead').classList.remove('on');
 }
@@ -868,8 +870,29 @@ function drawFx(){
   }
   fx.restore();
 }
-function loop(){requestAnimationFrame(loop);scanTick();fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx();crateTick()}
+function loop(){requestAnimationFrame(loop);zombieMarkers();scanTick();fit();detect();scanQR();draw();if(trigger&&WEAPONS[me.weapon].auto)fire();if(window.W3D)window.W3D.frame();drawFx();crateTick()}
 
+// ---------- zombie mode ----------
+let zombie=false,zhp=100,zdead=false,lastZHud=0;
+addEventListener('zombie',e=>{
+  if(!zombie)return;const d=e.detail;
+  if(d.type==='attack'&&!zdead){zhp-=d.dmg;hurt();renderMe();if(zhp<=0)zGameOver()}
+  else if(d.type==='wave'){toast(`DALGA ${d.wave}`,1800,'#ff3b5c');if(audio){const t=audio.currentTime;tone(t,.5,110,70,.3,'sawtooth');tone(t+.25,.6,82,55,.3,'sawtooth')}renderMe()}
+  else if(d.type==='cleared'){toast('Dalga temizlendi!',1800,'#2ef2c4');zhp=Math.min(100,zhp+25);renderMe()}
+  else if(d.type==='groan')groan(d.dist);
+});
+function groan(dist){if(!audio)return;const t=audio.currentTime,v=Math.max(.04,.35*(1-dist/10)),f=140+Math.random()*60;
+  nz(t,.9,'bandpass',f*2.2,f*1.2,3,v,.12,true);tone(t,.8,f*.6,f*.45,v*.6,'sawtooth')}
+function zGameOver(){
+  zdead=true;trigger=false;const st=window.W3D.zombieStats();window.W3D.stopZombies();
+  $('#deadH').textContent='ÖLDÜN';$('#deadTxt').textContent=`Dalga ${st.wave} · ${st.kills} zombi · ${soloScore} puan`;$('#again').style.display='';$('#dead').classList.add('on');
+}
+$('#again').addEventListener('click',()=>{zhp=100;zdead=false;soloScore=0;$('#dead').classList.remove('on');window.W3D.startZombies();renderMe()});
+function zombieMarkers(){
+  if(!zombie||!window.W3D)return;const now=performance.now();if(now-lastZHud>500){lastZHud=now;renderMe()}
+  for(const m of window.W3D.zombieMarkers()){if(m.on||m.dist>7)continue;const k=1-m.dist/7,x=m.side<0?46:W-120,y=H*.5;
+    fx.save();fx.globalAlpha=.4+k*.6;fx.fillStyle='#ff2a3a';fx.beginPath();const d=m.side<0?-1:1,sz=16+k*16;fx.moveTo(x+d*sz,y);fx.lineTo(x-d*sz*.5,y-sz);fx.lineTo(x-d*sz*.5,y+sz);fx.closePath();fx.fill();fx.restore()}
+}
 // ---------- fire / reload ----------
 function noMags(){toast('Şarjör kalmadı! Mühimmat noktasına git',1800,'#ffd166')}
 function reload(){
@@ -965,12 +988,20 @@ function fire(){
   try{if(w.kind==='laser')zap();else gunshot(w.kind)}catch(e){console.warn(e)}
   const[cx,cy]=s2v(W/2,H/2);
   const inBox=dets.filter(d=>cx>=d.b[0]&&cx<=d.b[0]+d.b[2]&&cy>=d.b[1]&&cy<=d.b[1]+d.b[3]).sort((a,b)=>b.s-a.s);
+  if(zombie){
+    if(zdead)return;const r=window.W3D&&window.W3D.zombieShoot(w.dmg);shootFx(w,!!r);
+    if(w.model){if(window.W3D)window.W3D.kick(w.fk==='pistol'?(w.kind==='deagle'?1.4:1):.55)}
+    if(w.mag&&ammo===0)setTimeout(()=>reload(),300);
+    if(r){hitFx(r.dmg);if(r.head)toast('KAFA!',500,'#ffd23f');if(r.kill){soloScore+=r.head?150:100;marks.push({t:performance.now(),kill:true});hitTick(true);renderMe()}}
+    return;
+  }
   let hit=model?inBox.find(d=>onBody(d.b,cx,cy)):null;
   if(!hit&&model&&!inBox.length){const b=segHit(cx,cy);if(b)hit={b,s:.5,who:null}}
   shootFx(w,!!hit);
   if(w.model){if(window.W3D)window.W3D.kick(w.fk==='pistol'?(w.kind==='deagle'?1.4:1):.55)}
   else{const g=$('#gun'),k_=$('#gk');g.classList.add('fire');k_.classList.add('kick');setTimeout(()=>{g.classList.remove('fire');k_.classList.remove('kick')},w.auto?45:80)}
   if(w.mag&&ammo===0)setTimeout(()=>{if(magsBy[me.weapon]>0)reload();else noMags()},300);
+  if(zombie){return}
   if(!model){toast('Model yükleniyor…');return}
   if(!hit){if(inBox.length&&!w.auto)toast('Iska',450,'#fff');return}
   const k=grab();const who=k?identify(hit.b,k):hit.who;
